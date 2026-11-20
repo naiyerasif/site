@@ -3,11 +3,10 @@
 .callout {
 	--y-theme-color: var(--y-callout-color, var(--y-note-color));
 	--y-theme-bg-color: var(--y-callout-bg-color, var(--y-note-bg-color));
-	--y-theme-canvas-color: var(--y-callout-canvas-color, var(--y-note-canvas-color));
 	--z-callout-padding: 1.5ch;
 
 	position: relative;
-	background: linear-gradient(180deg, var(--y-theme-bg-color) 0%, var(--y-theme-canvas-color) 100%);
+	background-color: var(--y-theme-bg-color);
 	padding: var(--z-callout-padding);
 	border-radius: var(--x-radius-root);
 	outline: 1px dashed var(--y-callout-border, var(--y-note-border));
@@ -49,35 +48,30 @@
 	&-note {
 		--y-callout-color: var(--y-note-color);
 		--y-callout-bg-color: var(--y-note-bg-color);
-		--y-callout-canvas-color: var(--y-note-canvas-color);
 		--y-callout-border: var(--y-note-border);
 	}
 
 	&-commend {
 		--y-callout-color: var(--y-commend-color);
 		--y-callout-bg-color: var(--y-commend-bg-color);
-		--y-callout-canvas-color: var(--y-commend-canvas-color);
 		--y-callout-border: var(--y-commend-border);
 	}
 
 	&-assert {
 		--y-callout-color: var(--y-assert-color);
 		--y-callout-bg-color: var(--y-assert-bg-color);
-		--y-callout-canvas-color: var(--y-assert-canvas-color);
 		--y-callout-border: var(--y-assert-border);
 	}
 
 	&-warn {
 		--y-callout-color: var(--y-warn-color);
 		--y-callout-bg-color: var(--y-warn-bg-color);
-		--y-callout-canvas-color: var(--y-warn-canvas-color);
 		--y-callout-border: var(--y-warn-border);
 	}
 
 	&-deter {
 		--y-callout-color: var(--y-deter-color);
 		--y-callout-bg-color: var(--y-deter-bg-color);
-		--y-callout-canvas-color: var(--y-deter-canvas-color);
 		--y-callout-border: var(--y-deter-border);
 	}
 }
