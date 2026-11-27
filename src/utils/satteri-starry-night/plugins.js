@@ -75,8 +75,8 @@ export const lineAnnotationPlugin = {
 			marked: toSet(meta["*"]),
 			inserted,
 			deleted,
-			output: toSet(meta[">"]),
 			prompt: toSet(meta["$"]),
+			output: toSet(meta.output),
 			diff: inserted.size > 0 || deleted.size > 0
 		};
 	},

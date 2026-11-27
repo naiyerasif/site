@@ -311,9 +311,13 @@ export default function satteriStarryNight(options = {}) {
 				let dataDiff = false;
 
 				if (hasLinePlugins) {
-					const lineMeta = { ...meta, inserted: diffInserted, deleted: diffDeleted };
+					const lineMeta = {
+						...meta,
+						output: detectPromptOutput(rawCode, meta["$"]),
+						inserted: diffInserted,
+						deleted: diffDeleted
+					};
 					const lineOpts = Object.assign({}, ...lineOptPlugins.map(plugin => plugin.opts(lineMeta)));
-					dataDiff = Boolean(lineOpts.diff);
 
 					const { children: lineChildren, totalLines } = mapLines(
 						fragmentChildren,
@@ -460,6 +464,53 @@ function extractInlineDiff(code) {
 		inserted,
 		deleted
 	};
+}
+
+/**
+ * Auto-detect output lines following prompt markers.
+ * Lines after a prompt are treated as output until the next prompt,
+ * ignoring blank lines immediately preceding a prompt or at the end.
+ *
+ * @param {string} code
+ * @param {Iterable<number> | undefined} promptLines
+ * @returns {number[] | undefined}
+ */
+function detectPromptOutput(code, promptLines) {
+	if (!promptLines) return undefined;
+
+	const prompts = new Set(promptLines);
+	if (prompts.size === 0) return undefined;
+
+	const lines = code.match(/[^\r\n]*(?:\r?\n|\r|$)/g) ?? [];
+	if (lines[lines.length - 1] === "") lines.pop();
+
+	const output = [];
+	const pendingBlanks = [];
+	let inOutput = false;
+
+	for (let i = 0; i < lines.length; i++) {
+		const lineNumber = i + 1;
+
+		if (prompts.has(lineNumber)) {
+			pendingBlanks.length = 0;
+			inOutput = true;
+			continue;
+		}
+
+		if (!inOutput) continue;
+
+		if (lines[i].trim().length === 0) {
+			pendingBlanks.push(lineNumber);
+		} else {
+			if (pendingBlanks.length > 0) {
+				output.push(...pendingBlanks);
+				pendingBlanks.length = 0;
+			}
+			output.push(lineNumber);
+		}
+	}
+
+	return output.length > 0 ? output : undefined;
 }
 
 /**
