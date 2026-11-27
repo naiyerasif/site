@@ -132,7 +132,7 @@ export default function satteriStarryNight(options = {}) {
 	 * Highlight code with optional `<language>{range}` overrides from fence meta.
 	 *
 	 * @param {string} code
-	 * @param {string} defaultScope
+	 * @param {string | null} defaultScope
 	 * @param {FenceMeta} meta
 	 * @returns {HastNode[]}
 	 */
@@ -156,7 +156,9 @@ export default function satteriStarryNight(options = {}) {
 
 		// Fast path: no language ranges in meta
 		if (overrides.length === 0) {
-			return starryNight.highlight(code, defaultScope).children;
+			return defaultScope
+				? starryNight.highlight(code, defaultScope).children
+				: [{ type: "text", value: code }];
 		}
 
 		// Split while keeping original line endings (\r\n, \n, \r) intact
@@ -259,13 +261,14 @@ export default function satteriStarryNight(options = {}) {
 				}
 
 				const language = extractLanguage(node);
-				if (!language || plainTextSet.has(language)) {
+				if (!language) {
 					return;
 				}
 
-				const scope = resolveScope(language);
+				const isPlainText = plainTextSet.has(language);
+				const scope = isPlainText ? null : resolveScope(language);
 
-				if (!scope) {
+				if (!isPlainText && !scope) {
 					console.warn(
 						`[satteri-starry-night] Unexpected unknown language \`${language}\` defined with \`${prefix}\` class, expected a known name`
 					);
@@ -273,6 +276,17 @@ export default function satteriStarryNight(options = {}) {
 				}
 
 				const meta = parseMeta(node);
+				let rawCode = ctx.textContent(node);
+				let diffInserted;
+				let diffDeleted;
+
+				if (meta.diff) {
+					const diff = extractInlineDiff(rawCode);
+					rawCode = diff.code;
+					diffInserted = diff.inserted;
+					diffDeleted = diff.deleted;
+				}
+
 				const blockNodes = [];
 
 				if (hasHeaderPlugins) {
@@ -287,7 +301,7 @@ export default function satteriStarryNight(options = {}) {
 					}
 				}
 
-				const fragmentChildren = highlightCode(ctx.textContent(node), scope, meta);
+				const fragmentChildren = highlightCode(rawCode, scope, meta);
 
 				let codeChildren = fragmentChildren;
 				const codeProperties = {
@@ -297,7 +311,8 @@ export default function satteriStarryNight(options = {}) {
 				let dataDiff = false;
 
 				if (hasLinePlugins) {
-					const lineOpts = Object.assign({}, ...lineOptPlugins.map(plugin => plugin.opts(meta)));
+					const lineMeta = { ...meta, inserted: diffInserted, deleted: diffDeleted };
+					const lineOpts = Object.assign({}, ...lineOptPlugins.map(plugin => plugin.opts(lineMeta)));
 					dataDiff = Boolean(lineOpts.diff);
 
 					const { children: lineChildren, totalLines } = mapLines(
@@ -377,12 +392,23 @@ function extractLanguage(node) {
  * @returns {FenceMeta}
  */
 function parseMeta(node) {
-	try {
-		const meta = node?.data?.meta;
-		return meta ? parse(meta) : {};
-	} catch {
-		return {};
+	const raw = node?.data?.meta;
+	if (!raw) return {};
+
+	const hasDiff = /(?:^|\s)diff(?:\s|$)/.test(raw);
+	const cleaned = hasDiff ? raw.replace(/(?:^|\s)diff(?=\s|$)/g, " ").trim() : raw;
+
+	let parsed = {};
+	if (cleaned) {
+		try {
+			parsed = parse(cleaned);
+		} catch {
+			parsed = {};
+		}
 	}
+
+	if (hasDiff) parsed.diff = true;
+	return parsed;
 }
 
 /**
@@ -395,6 +421,45 @@ function isLineRange(value) {
 	if (typeof value === "string" || value == null) return false;
 	if (Array.isArray(value)) return value.length > 0 && typeof value[0] === "number";
 	return typeof value[Symbol.iterator] === "function";
+}
+
+/**
+ * Strip standard 1-column Git diff markers (`+`, `-`, or context ` `) from each line
+ * and return the cleaned code plus 1-based inserted/deleted line numbers.
+ *
+ * @param {string} code
+ * @returns {{ code: string, inserted: number[], deleted: number[] }}
+ */
+function extractInlineDiff(code) {
+	const lines = code.match(/[^\r\n]*(?:\r?\n|\r|$)/g) ?? [];
+	if (lines[lines.length - 1] === "") lines.pop();
+
+	const inserted = [];
+	const deleted = [];
+	const cleaned = [];
+
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const first = line[0];
+
+		if (first === "+") {
+			inserted.push(i + 1);
+			cleaned.push(line.slice(1));
+		} else if (first === "-") {
+			deleted.push(i + 1);
+			cleaned.push(line.slice(1));
+		} else if (first === " ") {
+			cleaned.push(line.slice(1));
+		} else {
+			cleaned.push(line);
+		}
+	}
+
+	return {
+		code: cleaned.join(""),
+		inserted,
+		deleted
+	};
 }
 
 /**
