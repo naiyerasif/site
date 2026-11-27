@@ -101,7 +101,6 @@ export default function satteriStarryNight(options = {}) {
 	const headerOptPlugins = headerPlugins.filter(plugin => Boolean(plugin.opts));
 	const lineOptPlugins = linePlugins.filter(plugin => Boolean(plugin.opts));
 
-	const hasPlugins = plugins.length > 0;
 	const hasHeaderPlugins = headerPlugins.length > 0;
 	const hasLinePlugins = linePlugins.length > 0;
 
@@ -127,6 +126,81 @@ export default function satteriStarryNight(options = {}) {
 			scopeCache.set(language, scope);
 		}
 		return scope;
+	};
+
+	/**
+	 * Highlight code with optional `<language>{range}` overrides from fence meta.
+	 *
+	 * @param {string} code
+	 * @param {string} defaultScope
+	 * @param {FenceMeta} meta
+	 * @returns {HastNode[]}
+	 */
+	const highlightCode = (code, defaultScope, meta) => {
+		/** @type {Array<{ scope: string | null, lines: Iterable<number> }>} */
+		const overrides = [];
+
+		for (const [key, value] of Object.entries(meta)) {
+			if (!isLineRange(value)) continue;
+
+			if (plainTextSet.has(key)) {
+				overrides.push({ scope: null, lines: value });
+				continue;
+			}
+
+			const overrideScope = resolveScope(key);
+			if (overrideScope) {
+				overrides.push({ scope: overrideScope, lines: value });
+			}
+		}
+
+		// Fast path: no language ranges in meta
+		if (overrides.length === 0) {
+			return starryNight.highlight(code, defaultScope).children;
+		}
+
+		// Split while keeping original line endings (\r\n, \n, \r) intact
+		const lines = code.match(/[^\r\n]*(?:\r?\n|\r|$)/g) ?? [];
+		if (lines[lines.length - 1] === "") lines.pop();
+
+		/** @type {Array<string | null>} */
+		const lineScopes = new Array(lines.length).fill(defaultScope);
+
+		for (const { scope, lines: range } of overrides) {
+			for (const lineNumber of range) {
+				const idx = lineNumber - 1;
+				if (idx >= 0 && idx < lines.length) {
+					lineScopes[idx] = scope;
+				}
+			}
+		}
+
+		// Group contiguous lines sharing the same scope
+		/** @type {Array<{ scope: string | null, parts: string[] }>} */
+		const chunks = [];
+		for (let i = 0; i < lines.length; i++) {
+			const scope = lineScopes[i];
+			const prev = chunks[chunks.length - 1];
+			if (prev && prev.scope === scope) {
+				prev.parts.push(lines[i]);
+			} else {
+				chunks.push({ scope, parts: [lines[i]] });
+			}
+		}
+
+		// Highlight each chunk and stitch HAST children together
+		/** @type {HastNode[]} */
+		const children = [];
+		for (const chunk of chunks) {
+			const text = chunk.parts.join("");
+			if (chunk.scope) {
+				children.push(...starryNight.highlight(text, chunk.scope).children);
+			} else {
+				children.push({ type: "text", value: text });
+			}
+		}
+
+		return children;
 	};
 
 	/**
@@ -198,7 +272,7 @@ export default function satteriStarryNight(options = {}) {
 					return;
 				}
 
-				const meta = hasPlugins ? parseMeta(node) : {};
+				const meta = parseMeta(node);
 				const blockNodes = [];
 
 				if (hasHeaderPlugins) {
@@ -213,9 +287,9 @@ export default function satteriStarryNight(options = {}) {
 					}
 				}
 
-				const fragment = starryNight.highlight(ctx.textContent(node), scope);
+				const fragmentChildren = highlightCode(ctx.textContent(node), scope, meta);
 
-				let codeChildren = fragment.children;
+				let codeChildren = fragmentChildren;
 				const codeProperties = {
 					tabIndex: 0,
 					...node.properties
@@ -227,7 +301,7 @@ export default function satteriStarryNight(options = {}) {
 					dataDiff = Boolean(lineOpts.diff);
 
 					const { children: lineChildren, totalLines } = mapLines(
-						fragment.children,
+						fragmentChildren,
 						(children, lineNumber) => {
 							let line = {
 								type: "element",
@@ -309,6 +383,18 @@ function parseMeta(node) {
 	} catch {
 		return {};
 	}
+}
+
+/**
+ * Check if a fence meta value is a line-number range (iterable of numbers, not a string).
+ *
+ * @param {unknown} value
+ * @returns {value is Iterable<number>}
+ */
+function isLineRange(value) {
+	if (typeof value === "string" || value == null) return false;
+	if (Array.isArray(value)) return value.length > 0 && typeof value[0] === "number";
+	return typeof value[Symbol.iterator] === "function";
 }
 
 /**
