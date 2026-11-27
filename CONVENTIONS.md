@@ -1,10 +1,6 @@
 # Conventions
 
-**Version** `2026.2`
-
-## Posts
-
-Posts are immutable, except for minor corrections. A drastic change should be handled by publishing a new post, and archiving the existing one (with a redirect to the new post).
+**Version** `2026.3`
 
 ## Projects
 
@@ -14,7 +10,7 @@ Posts are immutable, except for minor corrections. A drastic change should be ha
 
 ## Placeholders
 
-- Use either angle brackets (for example, `<placeholder>`), or variable-style notation (for example, `$placeholder`). Prefer latter, as it is easier to copy and paste.
+Use either angle brackets (for example, `<placeholder>`), or variable-style notation (for example, `$placeholder`). Prefer latter, as it is easier to copy and paste.
 
 ## Database
 
@@ -30,11 +26,12 @@ Posts are immutable, except for minor corrections. A drastic change should be ha
 
 - For link citations, use this format: `<authors?>, <link> [<timestamp?>]`. Include authors if identified by the source. Include a timestamp to indicate the recency. Include the publication date, or publication year if available.
 - For book or paper citations, use this format: `<authors?>, <title> (<page>), <publisher> [<edition>]`. Include authors if identified by the source. The edition should be the year of publication (preferred) or the edition number specified by the source.
+- Swap deadlinks with a Wayback Machine snapshot
 
 ## Design System
 
 Use RSL naming convention for CSS properties.
 
-- Root properties are exports from a design tool (denoted with `--x` prefix)
-- Semantic properties are derived from root properties (denoted with `--y` prefix). They are also used to expose APIs for a component.
-- Local properties are internal to a component (denoted with `--z` prefix). They should never be modified outside the scope of a component in which they are defined.
+- Root properties are exports from a design tool (prefixed with `--x`)
+- Semantic properties are derived from root properties (prefixed with `--y`). They are also used to expose APIs for a component.
+- Local properties are internal to a component (prefixed with `--z`). They should never be modified outside the scope of a component in which they are defined.
