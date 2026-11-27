@@ -20,7 +20,7 @@ void main() {
 
 Running this program with Java 25 prints the following.
 
-```sh prompt{1}
+```sh ${1}
 java PeriodOfDay.java
 at night
 ```

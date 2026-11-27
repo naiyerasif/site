@@ -246,7 +246,7 @@ In this example, the `ProceedingJoinPoint` is used to extract method parameter n
 
 To modify the bytecode of methods annotated with `@LogEntryExit`, we need to configure AspectJ Compiler `ajc`. One way to do this is by using [AspectJ Maven Plugin](https://github.com/dev-aspectj/aspectj-maven-plugin) by modifying `pom.xml` as follows.
 
-```xml ins{15..37}
+```xml +{15..37}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 				 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

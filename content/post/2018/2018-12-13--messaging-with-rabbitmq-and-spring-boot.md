@@ -286,7 +286,7 @@ class ReceiverTest {
 
 Eventually, you may want to exchange more complex objects through the queue rather than simple strings. By default, Spring AMQP configures a `SimpleMessageConverter` with the `RabbitTemplate` that supports strings, `Serializable` instances, and byte arrays. More complex types, however, require a specialized `MessageConverter`, such as `JacksonJsonMessageConverter`. To use it, we need to add the `jackson-databind` dependency in `pom.xml`.
 
-```xml title="pom.xml" ins{26..29}
+```xml title="pom.xml" +{26..29}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -371,7 +371,7 @@ Eventually, you may want to exchange more complex objects through the queue rath
 
 Next, we need to inject `JacksonJsonMessageConverter` into `RabbitConfiguration` so that Spring AMQP uses it as the preferred `MessageConverter` instead of the default `SimpleMessageConverter`.
 
-```java ins{7,8,34..37}
+```java +{7,8,34..37}
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.core.Binding;
@@ -422,7 +422,7 @@ public record Book(String title, String author) {}
 
 To do this, modify the consumer to accept a `Book`.
 
-```java del{10..12} ins{13..15}
+```java -{10..12} +{13..15}
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -443,7 +443,7 @@ public class Receiver {
 
 And publish a `Book` through the `RabbitTemplate` using `CommandLineRunner` as follows.
 
-```java del{23} ins{24}
+```java -{23} +{24}
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

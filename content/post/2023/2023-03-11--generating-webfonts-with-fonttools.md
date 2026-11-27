@@ -39,7 +39,7 @@ This script loops over all the `ttf` files in the `.workspace` directory, and co
 
 Open terminal in the directory where you created the `Dockerfile` and `woff2.py` (that's `fonttoolslab`) and run the following command to generate a Docker image.
 
-```sh prompt{1}
+```sh ${1}
 docker build -t fonttoolslab .
 ```
 
@@ -51,7 +51,7 @@ Copy all your `ttf` files in the `.workspace` directory (create one if you haven
 
 Launch a Docker container as follows.
 
-```sh prompt{1}
+```sh ${1}
 docker run --rm -it -v ${pwd}:/fonts fonttoolslab sh
 ```
 

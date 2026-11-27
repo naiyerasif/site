@@ -8,7 +8,7 @@ showFull: true
 
 Today I learned that you can export VoiceOver speech to an audio file using the `say` command in macOS.
 
-```sh prompt{2,6}
+```sh ${2,6}
 # export speech to an AIFF file
 say "Hello, world!" -o hello_world.aiff
 

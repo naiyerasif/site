@@ -8,7 +8,7 @@ showFull: true
 
 Today I learned you can redirect a command output directly to the clipboard on Mac using `pbcopy`. No need to fumble with text selection to copy it.
 
-```sh prompt{1} title="Copying date to clipboard in Nushell"
+```sh ${1} title="Copying date to clipboard in Nushell"
 date now | date format '%Y-%M-%d' | pbcopy
 ```
 

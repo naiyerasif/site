@@ -68,15 +68,15 @@ export const lineAnnotationPlugin = {
 	 * @returns {LineOptions}
 	 */
 	opts: meta => {
-		const inserted = toSet(meta["ins"]);
-		const deleted = toSet(meta["del"]);
+		const inserted = toSet(meta["+"]);
+		const deleted = toSet(meta["-"]);
 
 		return {
 			marked: toSet(meta["*"]),
 			inserted,
 			deleted,
-			output: toSet(meta["output"]),
-			prompt: toSet(meta["prompt"]),
+			output: toSet(meta[">"]),
+			prompt: toSet(meta["$"]),
 			diff: inserted.size > 0 || deleted.size > 0
 		};
 	},

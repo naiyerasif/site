@@ -199,7 +199,7 @@ services:
 
 Deploy the function JAR file with the following command.
 
-```sh prompt{1} output{2..38}
+```sh ${1} >{2..38}
 aws --profile localstack lambda create-function --function-name mn4-aws-lambda-with-eventbridge --runtime java21 --role arn:aws:iam::000000000000:role/example-lambda-noop-role --handler com.example.FunctionRequestHandler --zip-file $"fileb://(pwd)/target/(mvn help:evaluate -Dexpression=project.artifactId -q -DforceStdout)-(mvn help:evaluate -Dexpression=project.version -q -DforceStdout).jar" --timeout 120
 {
 	"FunctionName": "mn4-aws-lambda-with-eventbridge",
@@ -249,7 +249,7 @@ The command `mvn help:evaluate -Dexpression=project.artifactId -q -DforceStdout`
 
 Next, create an event bus to receive Cloudwatch events.
 
-```sh prompt{1} output{2..4}
+```sh ${1} >{2..4}
 aws --profile localstack events create-event-bus --name example-event-bus
 {
 	"EventBusArn": "arn:aws:events:us-east-1:000000000000:event-bus/example-event-bus"
@@ -258,7 +258,7 @@ aws --profile localstack events create-event-bus --name example-event-bus
 
 We also need to create a rule that triggers on events with `source` set to `example-source`, and routes them to our Lambda function.
 
-```sh prompt{1} output{2..4}
+```sh ${1} >{2..4}
 aws --profile localstack events put-rule --name ScheduledEventLambdaInvocationRule --event-pattern "{\"source\":[\"example-source\"]}" --state ENABLED --event-bus-name example-event-bus
 {
 	"RuleArn": "arn:aws:events:us-east-1:000000000000:rule/example-event-bus/ScheduledEventLambdaInvocationRule"
@@ -267,7 +267,7 @@ aws --profile localstack events put-rule --name ScheduledEventLambdaInvocationRu
 
 Configure this rule as an event source for the Lambda function.
 
-```sh prompt{1} output{2..5}
+```sh ${1} >{2..5}
 aws --profile localstack events put-targets --rule ScheduledEventLambdaInvocationRule --event-bus-name example-event-bus --targets Id=1,Arn=arn:aws:lambda:us-east-1:000000000000:function:mn4-aws-lambda-with-eventbridge
 {
 	"FailedEntryCount": 0,
@@ -290,7 +290,7 @@ With this setup, we're ready to test the function. Create a JSON file containing
 
 Publish this event to the event bus using the following command.
 
-```sh prompt{1} output{2..9}
+```sh ${1} >{2..9}
 aws --profile localstack events put-events --entries file://events.json
 {
 	"FailedEntryCount": 0,
@@ -304,7 +304,7 @@ aws --profile localstack events put-events --entries file://events.json
 
 This should trigger the rule, which in turn invokes the Lambda function. You can verify this by checking the function logs as follows.
 
-```sh prompt{1} output{2} {2}
+```sh ${1} >{2} {2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/java:21 -q)"
 Hello, Gwen!
 ```

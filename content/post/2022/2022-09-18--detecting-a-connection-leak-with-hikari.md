@@ -179,7 +179,7 @@ public class Launcher {
 
 Open a terminal and hit the `/book` endpoint in a loop.
 
-```sh prompt{1} output{2..8} {7..8}
+```sh ${1} >{2..8} {7..8}
 for i in 1..7 { curl -s localhost:8080/book?genre=Space%20Opera }
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
@@ -224,7 +224,7 @@ Hikari complains about the unavailability of connection when the controller call
 
 We can get more information about the exception by switching on the `TRACE` logs for Hikari as follows.
 
-```yml title="application.yml" ins{8..10}
+```yml title="application.yml" +{8..10}
 spring.datasource:
   url: jdbc:h2:mem:sa
   hikari:
@@ -267,7 +267,7 @@ In these logs, note that the connections are not returning back to the pool. For
 
 To investigate connection leaks, Hikari offers a `leakDetectionThreshold` property which sets the duration a connection can stay out of the pool. Once this threshold duration crosses, Hikari throws an exception alerting about a potential connection leak. In this particular case, we can set it to 30 seconds.
 
-```yml title="application.yml" ins{7}
+```yml title="application.yml" +{7}
 spring.datasource:
   url: jdbc:h2:mem:sa
   hikari:
@@ -327,7 +327,7 @@ Under the hood, Spring Data JDBC uses `JdbcTemplate` to perform the database ope
 
 So, closing the `Stream` should return the connection to the pool. We can do this by wrapping the `findAllByGenre` call in a try-with-resources.
 
-```java title="BookController.java" ins{9,17,19..21,24} del{23}
+```java title="BookController.java" +{9,17,19..21,24} -{23}
 package com.example;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -358,7 +358,7 @@ public record BookController(BookRepository repository) {
 
 Alternatively, we can return a `Collection` instead of a `Stream` from the repository.
 
-```java title="BookRepository.java" ins{6,14} del{8,13}
+```java title="BookRepository.java" +{6,14} -{8,13}
 package com.example;
 
 import org.springframework.data.jdbc.repository.query.Query;
@@ -378,7 +378,7 @@ public interface BookRepository extends CrudRepository<Book, UUID> {
 
 After either of these changes, the application works as expected.
 
-```sh prompt{1} output{2..8}
+```sh ${1} >{2..8}
 for i in 1..7 { curl -s localhost:8080/book?genre=Space%20Opera }
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]

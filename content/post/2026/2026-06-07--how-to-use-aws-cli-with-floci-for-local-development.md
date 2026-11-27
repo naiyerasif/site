@@ -20,7 +20,7 @@ So, how do we get around this? We bring AWS to `localhost` using [Floci](https:/
 
 AWS CLI requires credentials and sometimes a region for authenticated operations to manage AWS resources. A neat way to provide these details is through a dedicated AWS profile. Since Floci is an emulator, you can put dummy nonempty values for *AWS Access Key ID* and *AWS Secret Access Key*.
 
-```sh title="Configure an AWS profile" prompt{1} output{2..5}
+```sh title="Configure an AWS profile" ${1} >{2..5}
 aws configure --profile floci
 AWS Access Key ID [None]: gwen
 AWS Secret Access Key [None]: stacy
@@ -49,7 +49,7 @@ services:
 
 Once the container is up, you can hit the healthcheck endpoint to list the available services ready for our use.
 
-```sh title="Healthcheck for Floci container" prompt{1} output{2..9}
+```sh title="Healthcheck for Floci container" ${1} >{2..9}
 curl -s http://localhost:4566/_floci/health
 {
 	"original_edition": "floci-always-free",
@@ -84,7 +84,7 @@ Create an `apod.json` file with the following content:
 
 Let's create a [bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#BasicsBucket), which we'll call `local-bucket`, using the following command:
 
-```sh prompt{1} output{2..4}
+```sh ${1} >{2..4}
 aws --endpoint-url http://localhost:4566 --profile floci s3api create-bucket --bucket local-bucket
 {
 	"Location": "/local-bucket"
@@ -93,7 +93,7 @@ aws --endpoint-url http://localhost:4566 --profile floci s3api create-bucket --b
 
 You can list all the buckets with the following command:
 
-```sh {4..7} prompt{1} output{2..14}
+```sh {4..7} ${1} >{2..14}
 aws --endpoint-url http://localhost:4566 --profile floci s3api list-buckets
 {
 	"Buckets": [
@@ -112,28 +112,28 @@ aws --endpoint-url http://localhost:4566 --profile floci s3api list-buckets
 
 Now, you can upload the `apod.json` file to the new bucket:
 
-```sh prompt{1} output{2}
+```sh ${1} >{2}
 aws --endpoint-url http://localhost:4566 --profile floci s3 cp apod.json s3://local-bucket/inner/apod.json --content-type 'application/json'
 upload: ./apod.json to s3://local-bucket/inner/apod.json
 ```
 
 To download the file back from the bucket:
 
-```sh prompt{1} output{2}
+```sh ${1} >{2}
 aws --endpoint-url http://localhost:4566 --profile floci s3 cp s3://local-bucket/inner/apod.json apod2.json
 download: s3://local-bucket/inner/apod.json to ./apod2.json
 ```
 
 To delete the file, use the following command:
 
-```sh prompt{1} output{2}
+```sh ${1} >{2}
 aws --endpoint-url http://localhost:4566 --profile floci s3 rm s3://local-bucket/inner/apod.json
 delete: s3://local-bucket/inner/apod.json
 ```
 
 Finally, you can delete the bucket itself:
 
-```sh prompt{1}
+```sh ${1}
 aws --endpoint-url http://localhost:4566 --profile floci s3api delete-bucket --bucket local-bucket
 ```
 
@@ -172,7 +172,7 @@ I'll be using the `awslocal` alias for the subsequent examples.
 
 You can use the following command to create a queue called `local-queue`:
 
-```sh prompt{1} output{2..4}
+```sh ${1} >{2..4}
 awslocal sqs create-queue --queue-name local-queue
 {
 	"QueueUrl": "http://localhost:4566/000000000000/local-queue"
@@ -181,7 +181,7 @@ awslocal sqs create-queue --queue-name local-queue
 
 To verify if the queue is available, list all the queues as follows:
 
-```sh prompt{1} output{2..6}
+```sh ${1} >{2..6}
 awslocal sqs list-queues
 {
 	"QueueUrls": [
@@ -192,7 +192,7 @@ awslocal sqs list-queues
 
 Let's publish a message using the `send-message` command:
 
-```sh prompt{1} output{2..5}
+```sh ${1} >{2..5}
 awslocal sqs send-message --queue-url http://localhost:4566/000000000000/local-queue --message-body "Gwen"
 {
 	"MD5OfMessageBody": "030997f386c4663f2c3e9594308c60b4",
@@ -201,7 +201,7 @@ awslocal sqs send-message --queue-url http://localhost:4566/000000000000/local-q
 ```
 You can read the published messages through the `receive-message` command:
 
-```sh prompt{1} output{2..11}
+```sh ${1} >{2..11}
 awslocal sqs receive-message --queue-url http://localhost:4566/000000000000/local-queue
 {
 	"Messages": [
@@ -217,7 +217,7 @@ awslocal sqs receive-message --queue-url http://localhost:4566/000000000000/loca
 
 Finally, to delete a message, you can use the `delete-message` command as follows. To delete the queue entirely, use the `delete-queue` command:
 
-```sh prompt{1,3}
+```sh ${1,3}
 awslocal sqs delete-message --queue-url http://localhost:4566/000000000000/local-queue --receipt-handle afd7c540-8b7b-4443-9b1f-d6620ec13c84
 
 awslocal sqs delete-queue --queue-url http://localhost:4566/000000000000/local-queue
@@ -229,7 +229,7 @@ For more operations, check the [sqs](https://docs.aws.amazon.com/cli/latest/refe
 
 To create a secret, use the `create-secret` command as follows:
 
-```sh prompt{1} output{2..6}
+```sh ${1} >{2..6}
 awslocal secretsmanager create-secret --name local-secret --secret-string '{"PASSWORD":"stacy"}'
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:local-secret-NS27BP",
@@ -240,7 +240,7 @@ awslocal secretsmanager create-secret --name local-secret --secret-string '{"PAS
 
 You can also list all the secrets currently available in Secrets Manager:
 
-```sh prompt{1} output{2..14}
+```sh ${1} >{2..14}
 awslocal secretsmanager list-secrets
 {
 	"SecretList": [
@@ -258,7 +258,7 @@ awslocal secretsmanager list-secrets
 
 To read the secret's value, use the `get-secret-value` command:
 
-```sh prompt{1} output{2..9}
+```sh ${1} >{2..9}
 awslocal secretsmanager get-secret-value --secret-id local-secret
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:local-secret-NS27BP",
@@ -274,7 +274,7 @@ awslocal secretsmanager get-secret-value --secret-id local-secret
 
 Finally, you can delete a secret using its ARN (Amazon Resource Name):
 
-```sh prompt{1} output{2..6}
+```sh ${1} >{2..6}
 awslocal secretsmanager delete-secret --secret-id arn:aws:secretsmanager:us-east-1:000000000000:secret:local-secret-NS27BP
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:local-secret-NS27BP",

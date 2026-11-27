@@ -420,7 +420,7 @@ public class RandomlyFailingService {
 
 Launch the application and send a few requests to the `/random` endpoint.
 
-```sh prompt{1,3}
+```sh ${1,3}
 curl localhost:8080/random
 0.7134497476889079
 curl localhost:9080/random

@@ -8,7 +8,7 @@ showFull: true
 
 Today I learned that [curl](https://github.com/curl/curl) supports a `--json` flag to send and accept JSON responses since version 7.82.0, which means that the following requests,
 
-```sh prompt{1,6}
+```sh ${1,6}
 curl --data '{"name": "morpheus"}' \
 --header "Content-Type: application/json" \
 --header "Accept: application/json" \
@@ -22,7 +22,7 @@ curl -d '{"name": "morpheus"}' \
 
 can be further shortened as follows:
 
-```sh prompt{1}
+```sh ${1}
 curl --json '{"name": "morpheus"}' \
 -X POST https://example.com/api/users
 ```

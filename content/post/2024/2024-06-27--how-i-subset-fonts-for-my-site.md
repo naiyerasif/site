@@ -30,7 +30,7 @@ This is the trickiest part of the process: figuring out the characters to includ
 
 By sheer coincidence, this site _is_ a static site 😁. So, all I had to do was to point `glyphhanger` to the production build of this site (located in a directory named `dist`).
 
-```sh prompt{1}
+```sh ${1}
 npx glyphhanger ./dist
 U+20-24,U+27-57,U+59,U+5A,U+5F,U+61-7D,U+A9,U+2014,U+2019,U+201C,U+201D
 ```
@@ -120,7 +120,7 @@ CMD ["python3", "run.py"]
 
 I generated a Docker image using `docker build -t fontoptim .`, copied the files that I wanted to subset in the `input` directory, and ran the script as follows.
 
-```sh prompt{1}
+```sh ${1}
 docker run --rm -v ${pwd}:/app fontoptim
 Subsetting Inter-Regular.woff2... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:01
 Subsetting Inter-Italic.woff2... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:01

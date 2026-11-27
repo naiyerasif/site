@@ -38,7 +38,7 @@ s3 = boto3.client("s3")
 
 Alternatively, you can be more explicit using `ModuleType`:
 
-```python del{9} ins{2,10}
+```python -{9} +{2,10}
 import sys
 from types import ModuleType
 
@@ -109,7 +109,7 @@ sys.modules.pop('clients', None)
 
 _What if you forget to manually clean up the mocked module?_ To make sure it is automically cleaned up, you can convert `mock_module` into a context manager.
 
-```python title="mockutils.py" ins{2,6,8,14..20}
+```python title="mockutils.py" +{2,6,8,14..20}
 import sys
 from contextlib import contextmanager
 from types import ModuleType

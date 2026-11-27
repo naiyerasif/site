@@ -43,7 +43,7 @@ export const handler = async (event) => {
 
 Note that this is an [ESM](https://nodejs.org/api/esm.html) handler (indicated by `.mjs` extension). To deploy this handler, we can upload it either as a zip archive or a container image. For this example, we'll use the former. Let's copy `index.mjs` file into a zip archive.
 
-```sh prompt{1}
+```sh ${1}
 zip function.zip index.mjs
 ```
 
@@ -53,7 +53,7 @@ You can use a different utility (for example, [7zip](https://www.7-zip.org/)) to
 
 Now, run the following command to deploy the `function.zip` file.
 
-```sh prompt{1} output{2..28}
+```sh ${1} >{2..28}
 aws --profile floci lambda create-function --function-name floci-lambda-with-sqs-trigger --runtime nodejs24.x --role arn:aws:iam::000000000000:role/local-lambda-noop-role --handler index.handler --zip-file fileb://function.zip --timeout 120
 {
 	"FunctionName": "floci-lambda-with-sqs-trigger",
@@ -90,7 +90,7 @@ The role ARN (Amazon Resource Name) `arn:aws:iam::000000000000:role/local-lambda
 
 Create a queue with the following command.
 
-```sh prompt{1} output{2..4}
+```sh ${1} >{2..4}
 aws --profile floci sqs create-queue --queue-name LocalQueue
 {
 	"QueueUrl": "http://localhost:4566/000000000000/LocalQueue"
@@ -101,7 +101,7 @@ aws --profile floci sqs create-queue --queue-name LocalQueue
 
 Next, configure the `LocalQueue` as a trigger on the Lambda. To do this, we need the ARN of the queue, which we can obtain with the following command.
 
-```sh {4} prompt{1} output{2..6}
+```sh {4} ${1} >{2..6}
 aws --profile floci sqs get-queue-attributes --queue-url http://localhost:4566/000000000000/LocalQueue --attribute-names QueueArn
 {
 	"Attributes": {
@@ -112,7 +112,7 @@ aws --profile floci sqs get-queue-attributes --queue-url http://localhost:4566/0
 
 Configure the queue using this ARN as a trigger on the Lambda.
 
-```sh prompt{1} output{2..10}
+```sh ${1} >{2..10}
 aws --profile floci lambda create-event-source-mapping --function-name floci-lambda-with-sqs-trigger --batch-size 10 --event-source-arn arn:aws:sqs:us-east-1:000000000000:LocalQueue
 {
 	"UUID": "c056a801-f774-44ae-9438-e4234f5ed344",
@@ -131,7 +131,7 @@ Now, we're ready to test if this setup works as we expect.
 
 Publish a message on the queue.
 
-```sh prompt{1} output{2..5}
+```sh ${1} >{2..5}
 aws --profile floci sqs send-message --queue-url http://localhost:4566/000000000000/LocalQueue --message-body "Hello, Gwen!"
 {
 	"MD5OfMessageBody": "9552fd83e6071cf096ab709f9ccac0bc",
@@ -141,7 +141,7 @@ aws --profile floci sqs send-message --queue-url http://localhost:4566/000000000
 
 Check the logs of the container used for running the function to verify if it is invoked successfully.
 
-```sh {2} prompt{1} output{2}
+```sh {2} ${1} >{2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/nodejs:24 -q)"
 2026-08-18T17:25:04.162Z	5445946d-e746-4f42-b80c-0ef5f0825602	INFO	Hello, Gwen!
 ```
@@ -154,7 +154,7 @@ Floci uses the [official AWS Docker base images](https://docs.aws.amazon.com/lam
 
 To finish things, you can tear down the AWS resources with the following commands.
 
-```sh prompt{1..2}
+```sh ${1..2}
 aws --profile floci lambda delete-function --function-name floci-lambda-with-sqs-trigger
 aws --profile floci sqs delete-queue --queue-url http://localhost:4566/000000000000/LocalQueue
 ```

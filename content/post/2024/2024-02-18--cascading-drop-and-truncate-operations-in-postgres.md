@@ -25,7 +25,7 @@ insert into orders (user_id) values (1), (2), (3), (1);
 
 The `orders.user_id` column references the `users.id` column (a foreign key relationship). You can print this information with the `\d+ spring.orders` command on [`psql`](https://www.postgresql.org/docs/current/app-psql.html) (`spring` is the schema name here).
 
-```pgsql prompt{1}
+```pgsql ${1}
 \d+ spring.orders
 #                                       Table "spring.orders"
 #  Column     |            Type             | Nullable |              Default               | Storage 
@@ -58,7 +58,7 @@ order by c.relname;
 
 If you try to drop the `users` table, the database complains with the following error message.
 
-```pgsql {4} prompt{1}
+```pgsql {4} ${1}
 drop table users;
 # ERROR:  cannot drop table users because other objects depend on it
 # DETAIL:  constraint orders_user_id_fkey on table orders depends on table users
@@ -67,14 +67,14 @@ drop table users;
 
 The last line of the error message nudges you to use `CASCADE` on the `DROP` statement which drops the foreign key reference from the `orders` table and lets you continue with the deletion of the `users` table.
 
-```pgsql prompt{1}
+```pgsql ${1}
 drop table users cascade;
 # NOTICE:  drop cascades to constraint orders_user_id_fkey on table orders
 ```
 
 You can verify the removal of the foreign key reference from the `orders` table with the following command.
 
-```pgsql prompt{1}
+```pgsql ${1}
 \d+ spring.orders
 #                                       Table "spring.orders"
 #  Column     |            Type             | Nullable |              Default               | Storage 
@@ -93,7 +93,7 @@ Similarly, you can apply `CASCADE` while dropping other objects such as domains,
 
 Similarly, if you try to `TRUNCATE` the `users` table (instead of dropping it), the database complains with the following error message.
 
-```pgsql {4} prompt{1}
+```pgsql {4} ${1}
 truncate table users;
 # ERROR:  cannot truncate a table referenced in a foreign key constraint
 # DETAIL:  Table "orders" references "users".
@@ -102,7 +102,7 @@ truncate table users;
 
 Once again, the last line of the error message nudges you to use `CASCADE` on the `TRUNCATE` statement which will truncate both the `users` and `orders` tables.
 
-```pgsql prompt{1}
+```pgsql ${1}
 truncate table users cascade;
 # NOTICE:  truncate cascades to table "orders"
 ```
@@ -127,7 +127,7 @@ This happens because the `TRUNCATE` runs with the `CONTINUE IDENTITY` clause by 
 
 To reset the sequences, you can run the `TRUNCATE` with the `RESTART IDENTITY` clause.
 
-```pgsql prompt{1}
+```pgsql ${1}
 truncate table users restart identity cascade;
 # NOTICE:  truncate cascades to table "orders"
 ```

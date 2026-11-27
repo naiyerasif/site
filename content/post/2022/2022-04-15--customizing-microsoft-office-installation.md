@@ -72,7 +72,7 @@ Ensure that
 
 Open PowerShell as the administrator at the location where the Office Deployment Tool was extracted (that's, `D://ODT/`) and execute the following command.
 
-```sh prompt{1}
+```sh ${1}
 ./setup.exe /configure ./Configuration.xml
 ```
 

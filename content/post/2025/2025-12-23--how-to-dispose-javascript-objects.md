@@ -72,7 +72,7 @@ docker run -p 6379:6379 -d valkey/valkey valkey-server --maxclients 5
 
 When we run `node ./src/index.js`, we see the following output.
 
-```sh {7} prompt{1} output{2..7}
+```sh {7} ${1} >{2..7}
 node ./src/index.js
 value1
 value2
@@ -192,7 +192,7 @@ export default async function check(key, value) {
 
 You can run this example with `node ./src/index.js`, and you should see this output.
 
-```sh prompt{1} output{2..8}
+```sh ${1} >{2..8}
 node ./src/index.js
 value1
 value2

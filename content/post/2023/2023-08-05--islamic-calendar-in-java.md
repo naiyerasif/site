@@ -28,7 +28,7 @@ interface IslamicCalendarExample {
 
 Running the preceding snippet displays the date as follows.
 
-```sh prompt{1} {2}
+```sh ${1} {2}
 java IslamicCalendarExample.java
 Islamic Calendar (Umm al-Qura): Muharram 18, 1445
 ```

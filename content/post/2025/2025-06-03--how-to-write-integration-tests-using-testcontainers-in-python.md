@@ -242,7 +242,7 @@ We've annotated `setup` with `@pytest.fixture(scope="module", autouse=True)`, so
 
 With the environment in place, the test itself is short:
 
-```python title="tests/test_main.py" ins{69..86}
+```python title="tests/test_main.py" +{69..86}
 import json
 import os
 
@@ -335,7 +335,7 @@ In `test_read_text_file`, we upload a text file to the S3 bucket, inserting its 
 
 You can run this test as follows.
 
-```sh prompt{1} output{2..10}
+```sh ${1} >{2..10}
 uv run -m pytest -p no:warnings
 ========================= test session starts ==========================
 platform darwin -- Python 3.14.7, pytest-9.1.1, pluggy-1.6.0

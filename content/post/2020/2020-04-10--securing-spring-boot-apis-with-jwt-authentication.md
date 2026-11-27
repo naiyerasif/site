@@ -415,7 +415,7 @@ To generate a token, we first define a set of claims using `JwtClaimsSet`. In th
 
 Launch the application and use the following commands to test the authentication flow.
 
-```sh prompt{2,6,10} output{3,7,11}
+```sh ${2,6,10} >{3,7,11}
 # access private endpoint without authentication
 curl localhost:8080/private -v
 < HTTP/1.1 401
@@ -509,7 +509,7 @@ Let's try a more realistic scenario where user details are stored in a database.
 
 To start, update the `pom.xml` to include the dependencies for Spring Data JDBC and H2 in-memory database.
 
-```xml title="pom.xml" ins{30..38}
+```xml title="pom.xml" +{30..38}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -605,7 +605,7 @@ To start, update the `pom.xml` to include the dependencies for Spring Data JDBC 
 
 Add the database configuration in the `application.yml` file.
 
-```yml title="application.yml" ins{5,6}
+```yml title="application.yml" +{5,6}
 jwt:
   private-key: classpath:private.pem
   public-key: classpath:public.pem
@@ -761,7 +761,7 @@ We're using the `CustomUserDetailsService.saveUser` method here to save the user
 Now that we've integrated database-backed user management, we can remove the `InMemoryUserDetailsManager` bean from the security configuration. Additionally, we need to make the user registration endpoint publicly accessible so that new users can create an account without authentication. Since this endpoint is completely stateless, we can disable the CSRF protection for it.
 
 
-```java ins{5,43,46} del{18,19,26,57..65}
+```java +{5,43,46} -{18,19,26,57..65}
 package com.example.jwt;
 
 import com.example.jwt.web.GreetingController;
@@ -846,7 +846,7 @@ public class SecurityConfiguration {
 
 Launch the application and use the following commands to test the changes.
 
-```sh prompt{2,6,10,14} output{3,7,11,15}
+```sh ${2,6,10,14} >{3,7,11,15}
 # access private endpoint without authentication
 curl localhost:8080/private -v
 < HTTP/1.1 401
@@ -867,7 +867,7 @@ Hello, victoria!
 
 Let's also update the integration tests.
 
-```java ins{9..11,23,24,40..53,57,66} del{3,7,8,21,22,56,65}
+```java +{9..11,23,24,40..53,57,66} -{3,7,8,21,22,56,65}
 package com.example.jwt.web;
 
 import com.example.jwt.SecurityConfiguration;
@@ -963,7 +963,7 @@ Depending on your requirement, you may want to use a different signature algorit
 
 To get started, we need a Java library that supports ECDSA, such as `jjwt`. Let's add its dependencies in the `pom.xml`.
 
-```xml title="pom.xml" ins{18,30..46}
+```xml title="pom.xml" +{18,30..46}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -1479,7 +1479,7 @@ This decoder uses the `PublicKey` to decode the token. It parses all the claims 
 
 Now that we've implemented the encoder and decoder, let's use them in the security configuration like this.
 
-```java ins{12,13,28..30,63,71..76} del{6..11,22,23,62,68..70}
+```java +{12,13,28..30,63,71..76} -{6..11,22,23,62,68..70}
 package com.example.jwt;
 
 import com.example.jwt.web.GreetingController;

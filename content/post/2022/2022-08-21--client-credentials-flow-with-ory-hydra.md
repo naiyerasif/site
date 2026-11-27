@@ -79,7 +79,7 @@ There are three services configured here:
 
 Launch the containers with `docker compose up -d` and do a quick check to verify that `hydra` and `postgresd` came up healthy:
 
-```sh prompt{1} output{2,3}
+```sh ${1} >{2,3}
 docker compose ps --services --status running
 hydra
 postgresd
@@ -89,7 +89,7 @@ postgresd
 
 Using the admin [API](https://www.ory.com/docs/reference/api), we can register a client authorized for the `client_credentials` grant like this:
 
-```sh title="Creating an OAuth2 client" {3,5} prompt{1} output{2..46}
+```sh title="Creating an OAuth2 client" {3,5} ${1} >{2..46}
 curl -X POST 'http://localhost:4445/admin/clients' --json '{ "access_token_strategy": "opaque", "client_name": "my_client", "client_secret": "my_secret", "grant_types": ["client_credentials"], "scope": "api" }'
 {
 	"client_id": "ae3f49c7-d656-4e7f-9351-e18564bafc1e",
@@ -144,7 +144,7 @@ The `client_id` and `client_secret` from this response are what we'll use next t
 
 We can now request a token as follows:
 
-```sh title="Requesting a token" {3} prompt{1} output{2..7}
+```sh title="Requesting a token" {3} ${1} >{2..7}
 curl -u 'ae3f49c7-d656-4e7f-9351-e18564bafc1e:my_secret' -X POST 'http://localhost:4444/oauth2/token' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'grant_type=client_credentials&scope=api'
 {
 	"access_token": "ory_at_c2aC8WgvzJGfb2PLUuTqpnHfG8CBgvfuluEwkJ86eU4.9605IOjblFFfNU1Z-41uc_fkIkNMxeTVIYGYrFoHA3Y",
@@ -160,7 +160,7 @@ Ory Hydra returns an opaque bearer token valid for an hour.
 
 Any service that accepts this token can check whether it's still valid by calling `/admin/oauth2/introspect` endpoint:
 
-```sh title="Introspecting a token" {3} prompt{1} output{2..14}
+```sh title="Introspecting a token" {3} ${1} >{2..14}
 curl -X POST 'http://localhost:4445/admin/oauth2/introspect' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'token=ory_at_c2aC8WgvzJGfb2PLUuTqpnHfG8CBgvfuluEwkJ86eU4.9605IOjblFFfNU1Z-41uc_fkIkNMxeTVIYGYrFoHA3Y&scop=api'
 {
 	"active": true,
@@ -183,13 +183,13 @@ curl -X POST 'http://localhost:4445/admin/oauth2/introspect' -H 'Content-Type: a
 
 Now, if we delete all active tokens specific to this client,
 
-```sh prompt{1}
+```sh ${1}
 curl -X DELETE 'http://localhost:4445/admin/oauth2/tokens?client_id=ae3f49c7-d656-4e7f-9351-e18564bafc1e'
 ```
 
 ...and introspect the same token again, we get `active: false`, confirming it no longer works.
 
-```sh title="Introspecting inactive token" {3} prompt{1} output{2..4}
+```sh title="Introspecting inactive token" {3} ${1} >{2..4}
 curl -X POST 'http://localhost:4445/admin/oauth2/introspect' -H 'Content-Type: application/x-www-form-urlencoded' --data-raw 'token=ory_at_c2aC8WgvzJGfb2PLUuTqpnHfG8CBgvfuluEwkJ86eU4.9605IOjblFFfNU1Z-41uc_fkIkNMxeTVIYGYrFoHA3Y&scop=api'
 {
 	"active": false

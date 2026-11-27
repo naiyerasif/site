@@ -20,7 +20,7 @@ The examples in this post use:
 
 We'll start with a [sample Spring Boot application](https://github.com/Microflash/backstage/tree/cadc1328ec0d9ce57e1797fca92fe2ad077ee3ae/%40/templates/springboot4-tasks-api) that exposes a REST API through the `TaskRestController`. We'll gradually enhance this application for a better OpenAPI integration. First, let's add the `springdoc-openapi-starter-webmvc-ui` dependency in `pom.xml` to enable the OpenAPI integration.
 
-```xml title="pom.xml" ins{36..40}
+```xml title="pom.xml" +{36..40}
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -108,7 +108,7 @@ Launch the application with `LocalLauncher` and open <http://localhost:8080/swag
 
 You can improve the default UI by adding description to the endpoint with the `@Operation` annotation. To describe the controller, you can use `@Tag` annotation.
 
-```java ins{4,5,14,20,27,33,39}
+```java +{4,5,14,20,27,33,39}
 package com.example.springdoc.adapter.web;
 
 import com.example.springdoc.adapter.database.Task;
@@ -203,7 +203,7 @@ public class OpenAPIConfiguration {
 
 Now, open `application.yml` and add the following configuration to customize the document information.
 
-```yaml title="application.yml" ins{8..15}
+```yaml title="application.yml" +{8..15}
 spring:
   profiles.active: local
   jackson:
@@ -241,7 +241,7 @@ One common usecase is to add a bearer token before calling an API. You can custo
 
 Here's an example for to support adding a bearer token. Open `src/main/resources/application.yml` and add the highlighted configuration.
 
-```yaml title="application.yml" ins{16..24}
+```yaml title="application.yml" +{16..24}
 spring:
   profiles.active: local
   jackson:

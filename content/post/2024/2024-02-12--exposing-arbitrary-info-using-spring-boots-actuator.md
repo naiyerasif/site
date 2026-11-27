@@ -25,7 +25,7 @@ Spring Boot [expands](https://docs.spring.io/spring-boot/how-to/properties-and-c
 
 You can print the details by hitting the endpoint as follows.
 
-```sh prompt{1}
+```sh ${1}
 curl http://localhost:8080/actuator/info
 {
 	"app": {
