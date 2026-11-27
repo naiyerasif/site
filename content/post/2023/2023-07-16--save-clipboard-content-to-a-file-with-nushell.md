@@ -8,7 +8,7 @@ showFull: true
 
 You can save the clipboard content to a file using Nushell as follows.
 
-```nushell
+```sh
 pbpaste | save config.yml
 ```
 

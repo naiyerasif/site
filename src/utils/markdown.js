@@ -69,10 +69,10 @@ const satteriClientOptions = {
 		}),
 		satteriStarryNight({
 			aliases: {
-				brewfile: "nushell",
+				brewfile: "nu",
 				conf: "ini",
 				json: "jsonc",
-				sh: "nushell",
+				sh: "nu",
 			},
 			plugins: [
 				titlePlugin,
