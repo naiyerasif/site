@@ -47,7 +47,7 @@ You can download and use other utilities (for example, [7zip](https://www.7-zip.
 
 Run the following command to deploy the `function.zip` file.
 
-```sh ${1} >{2..38}
+```sh ${1} json{2..38}
 aws --profile localstack lambda create-function --function-name localstack-lambda-with-sqs-trigger --runtime nodejs22.x --role arn:aws:iam::000000000000:role/example-lambda-noop-role --handler index.handler --zip-file fileb://function.zip --timeout 120
 {
 	"FunctionName": "localstack-lambda-with-sqs-trigger",
@@ -94,7 +94,7 @@ The role ARN (Amazon Resource Name) `arn:aws:iam::000000000000:role/example-lamb
 
 Now, let's create a queue to publish our messages.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --profile localstack sqs create-queue --queue-name ExampleQueue
 {
 	"QueueUrl": "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/ExampleQueue"
@@ -105,7 +105,7 @@ aws --profile localstack sqs create-queue --queue-name ExampleQueue
 
 To trigger the Lambda for the messages published on the `ExampleQueue`, we need to configure it as an event source. But first, we need the ARN of this queue.
 
-```sh {4} ${1} >{2..6}
+```sh {4} ${1} json{2..6}
 aws --profile localstack sqs get-queue-attributes --queue-url http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/ExampleQueue --attribute-names QueueArn
 {
 	"Attributes": {
@@ -116,7 +116,7 @@ aws --profile localstack sqs get-queue-attributes --queue-url http://sqs.us-east
 
 Let's configure the queue using this ARN to be event source of the Lambda.
 
-```sh ${1} >{2..13}
+```sh ${1} json{2..13}
 aws --profile localstack lambda create-event-source-mapping --function-name localstack-lambda-with-sqs-trigger --batch-size 10 --event-source-arn arn:aws:sqs:us-east-1:000000000000:ExampleQueue
 {
 	"UUID": "6b2fc2d6-b588-476d-a2c5-e2b0521879e1",
@@ -138,7 +138,7 @@ Now, we're ready to test if this setup works correctly.
 
 Publish a message on the queue.
 
-```sh ${1} >{2..5}
+```sh ${1} json{2..5}
 aws --profile localstack sqs send-message --queue-url http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/ExampleQueue --message-body "Hello, Gwen!"
 {
 	"MD5OfMessageBody": "9552fd83e6071cf096ab709f9ccac0bc",
@@ -148,7 +148,7 @@ aws --profile localstack sqs send-message --queue-url http://sqs.us-east-1.local
 
 To verify if the Lambda invocation, check the logs of the container used for running the function.
 
-```sh {2} ${1} >{2}
+```sh {2} ${1} log{2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/nodejs:22 -q)"
 2025-05-24T12:51:27.661Z        c85f6d82-ebbe-4b1e-8f58-7e65b256b214    INFO    Hello, Gwen!
 ```

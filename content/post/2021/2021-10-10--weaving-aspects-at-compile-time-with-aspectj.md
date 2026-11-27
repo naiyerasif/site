@@ -246,7 +246,7 @@ In this example, the `ProceedingJoinPoint` is used to extract method parameter n
 
 To modify the bytecode of methods annotated with `@LogEntryExit`, we need to configure AspectJ Compiler `ajc`. One way to do this is by using [AspectJ Maven Plugin](https://github.com/dev-aspectj/aspectj-maven-plugin) by modifying `pom.xml` as follows.
 
-```xml +{15..37}
+```xml diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 				 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -261,29 +261,29 @@ To modify the bytecode of methods annotated with `@LogEntryExit`, we need to con
 				<artifactId>maven-surefire-plugin</artifactId>
 				<version>3.5.4</version>
 			</plugin>
-			<plugin>
-				<groupId>dev.aspectj</groupId>
-				<artifactId>aspectj-maven-plugin</artifactId>
-				<version>1.14.1</version>
-				<dependencies>
-					<dependency>
-						<groupId>org.aspectj</groupId>
-						<artifactId>aspectjtools</artifactId>
-						<version>${aspectj.version}</version>
-					</dependency>
-				</dependencies>
-				<configuration>
-					<complianceLevel>${java.version}</complianceLevel>
-				</configuration>
-				<executions>
-					<execution>
-						<goals>
-							<goal>compile</goal>
-							<goal>test-compile</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
++			<plugin>
++				<groupId>dev.aspectj</groupId>
++				<artifactId>aspectj-maven-plugin</artifactId>
++				<version>1.14.1</version>
++				<dependencies>
++					<dependency>
++						<groupId>org.aspectj</groupId>
++						<artifactId>aspectjtools</artifactId>
++						<version>${aspectj.version}</version>
++					</dependency>
++				</dependencies>
++				<configuration>
++					<complianceLevel>${java.version}</complianceLevel>
++				</configuration>
++				<executions>
++					<execution>
++						<goals>
++							<goal>compile</goal>
++							<goal>test-compile</goal>
++						</goals>
++					</execution>
++				</executions>
++			</plugin>
 		</plugins>
 	</build>
 

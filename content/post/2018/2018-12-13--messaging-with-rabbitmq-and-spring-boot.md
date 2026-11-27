@@ -286,7 +286,7 @@ class ReceiverTest {
 
 Eventually, you may want to exchange more complex objects through the queue rather than simple strings. By default, Spring AMQP configures a `SimpleMessageConverter` with the `RabbitTemplate` that supports strings, `Serializable` instances, and byte arrays. More complex types, however, require a specialized `MessageConverter`, such as `JacksonJsonMessageConverter`. To use it, we need to add the `jackson-databind` dependency in `pom.xml`.
 
-```xml title="pom.xml" +{26..29}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -312,10 +312,10 @@ Eventually, you may want to exchange more complex objects through the queue rath
 			<artifactId>spring-boot-starter-amqp</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>tools.jackson.core</groupId>
-			<artifactId>jackson-databind</artifactId>
-		</dependency>
++		<dependency>
++			<groupId>tools.jackson.core</groupId>
++			<artifactId>jackson-databind</artifactId>
++		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -371,15 +371,15 @@ Eventually, you may want to exchange more complex objects through the queue rath
 
 Next, we need to inject `JacksonJsonMessageConverter` into `RabbitConfiguration` so that Spring AMQP uses it as the preferred `MessageConverter` instead of the default `SimpleMessageConverter`.
 
-```java +{7,8,34..37}
+```java diff
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.TopicExchange;
-import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
-import org.springframework.amqp.support.converter.SmartMessageConverter;
++import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
++import org.springframework.amqp.support.converter.SmartMessageConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -405,10 +405,10 @@ public class RabbitConfiguration {
 		return BindingBuilder.bind(queue).to(exchange).with(ROUTING_KEY);
 	}
 
-	@Bean
-	SmartMessageConverter messageConverter() {
-		return new JacksonJsonMessageConverter();
-	}
++	@Bean
++	SmartMessageConverter messageConverter() {
++		return new JacksonJsonMessageConverter();
++	}
 }
 ```
 
@@ -422,7 +422,7 @@ public record Book(String title, String author) {}
 
 To do this, modify the consumer to accept a `Book`.
 
-```java -{10..12} +{13..15}
+```java diff
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -432,18 +432,18 @@ import org.springframework.stereotype.Service;
 public class Receiver {
 
 	@RabbitListener(queues = RabbitConfiguration.QUEUE_NAME)
-	public void receive(final String message) {
-		IO.println("Received: " + message);
-	}
-	public void receive(final Book book) {
-		IO.println("Received: " + book);
-	}
+-	public void receive(final String message) {
+-		IO.println("Received: " + message);
+-	}
++	public void receive(final Book book) {
++		IO.println("Received: " + book);
++	}
 }
 ```
 
 And publish a `Book` through the `RabbitTemplate` using `CommandLineRunner` as follows.
 
-```java -{23} +{24}
+```java diff
 package com.example.messaging.rabbitmq;
 
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -466,8 +466,8 @@ public class Launcher {
 			rabbitTemplate.convertAndSend(
 					RabbitConfiguration.MESSAGE_TOPIC_EXCHANGE,
 					RabbitConfiguration.ROUTING_KEY,
-					"Hello World!"
-					new Book("Platform Decay", "Martha Wells")
+-					"Hello World!"
++					new Book("Platform Decay", "Martha Wells")
 			);
 		};
 	}

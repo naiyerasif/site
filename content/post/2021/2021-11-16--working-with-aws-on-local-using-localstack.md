@@ -20,7 +20,7 @@ The examples in this post use
 
 LocalStack works with an AWS account which you can configure with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html). Launch the `aws configure` command as follows.
 
-```sh title="Configuring the AWS account" ${1} >{2..5}
+```sh title="Configuring the AWS account" ${1} yml{2..5}
 aws configure --profile localstack
 AWS Access Key ID [None]: gwen
 AWS Secret Access Key [None]: stacy
@@ -65,7 +65,7 @@ docker compose up -d
 
 Once the container is up and running, open a terminal and ping the healthcheck endpoint `localhost:4566/_localstack/health`. If things are working, you would see the status of the available services as `available`.
 
-```sh title="Healthcheck for LocalStack container" ${1} >{2..42}
+```sh title="Healthcheck for LocalStack container" ${1} json{2..42}
 curl http://localhost:4566/_localstack/health
 {
 	"services": {
@@ -133,7 +133,7 @@ Create a sample JSON file as follows, to save it on S3.
 
 Let's create a [bucket](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html#BasicsBucket), say `example-bucket`, as follows.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --endpoint-url http://localhost:4566 s3api create-bucket --bucket example-bucket
 {
 	"Location": "/example-bucket"
@@ -142,7 +142,7 @@ aws --endpoint-url http://localhost:4566 s3api create-bucket --bucket example-bu
 
 You can list all the buckets with the following command.
 
-```sh {4..7} ${1} >{2..13}
+```sh {4..7} ${1} json{2..13}
 aws --endpoint-url http://localhost:4566 s3api list-buckets
 {
 	"Buckets": [
@@ -160,21 +160,21 @@ aws --endpoint-url http://localhost:4566 s3api list-buckets
 
 Now, you can upload the `apod.json` file on the new bucket.
 
-```sh ${1} >{2}
+```sh ${1} yml{2}
 aws --endpoint-url http://localhost:4566 s3 cp apod.json s3://example-bucket/inner/apod.json --content-type 'application/json'
 upload: ./apod.json to s3://example-bucket/inner/apod.json
 ```
 
 You can download the existing file from the S3 bucket as follows.
 
-```sh ${1} >{2}
+```sh ${1} yml{2}
 aws --endpoint-url http://localhost:4566 s3 cp s3://example-bucket/inner/apod.json apod2.json
 download: s3://example-bucket/inner/apod.json to ./apod2.json
 ```
 
 To delete the file, you can use the following command.
 
-```sh ${1} >{2}
+```sh ${1} yml{2}
 aws --endpoint-url http://localhost:4566 s3 rm s3://example-bucket/inner/apod.json
 delete: s3://example-bucket/inner/apod.json
 ```
@@ -205,7 +205,7 @@ The `ignore_configure_endpoint_urls` flag configures the AWS CLI to ignore the o
 
 You can use the following command to create a queue called `example-queue`.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --profile localstack sqs create-queue --queue-name example-queue
 {
 	"QueueUrl": "http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/example-queue"
@@ -214,7 +214,7 @@ aws --profile localstack sqs create-queue --queue-name example-queue
 
 To verify if the queue is available, list all the queues as follows.
 
-```sh ${1} >{2..6}
+```sh ${1} json{2..6}
 aws --profile localstack sqs list-queues
 {
 	"QueueUrls": [
@@ -225,7 +225,7 @@ aws --profile localstack sqs list-queues
 
 Let's publish a message using the `send-message` command.
 
-```sh ${1} >{2..5}
+```sh ${1} json{2..5}
 aws --profile localstack sqs send-message --queue-url http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/example-queue --message-body "Gwen"
 {
 	"MD5OfMessageBody": "030997f386c4663f2c3e9594308c60b4",
@@ -234,7 +234,7 @@ aws --profile localstack sqs send-message --queue-url http://sqs.us-east-1.local
 ```
 You can read the published messages through the `receive-message` command.
 
-```sh ${1} >{2..11}
+```sh ${1} json{2..11}
 aws --profile localstack sqs receive-message --queue-url http://sqs.us-east-1.localhost.localstack.cloud:4566/000000000000/example-queue
 {
 	"Messages": [
@@ -262,7 +262,7 @@ For more operations, check the [sqs](https://awscli.amazonaws.com/v2/documentati
 
 To create a secret, you can use the `create-secret` command as follows.
 
-```sh ${1} >{2..6}
+```sh ${1} json{2..6}
 aws --profile localstack secretsmanager create-secret --name example-secret --secret-string '{"PG_PASSWORD":"stacy"}'
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:example-secret-eVflrW",
@@ -273,7 +273,7 @@ aws --profile localstack secretsmanager create-secret --name example-secret --se
 
 You can also list all the secrets available on the Secrets Manager.
 
-```sh ${1} >{2..14}
+```sh ${1} json{2..14}
 aws --profile localstack secretsmanager list-secrets
 {
 	"SecretList": [
@@ -292,7 +292,7 @@ aws --profile localstack secretsmanager list-secrets
 
 You can read the secrets with the `get-secret-value` command
 
-```sh ${1} >{2..9}
+```sh ${1} json{2..9}
 aws --profile localstack secretsmanager get-secret-value --secret-id example-secret
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:example-secret-eVflrW",
@@ -306,7 +306,7 @@ aws --profile localstack secretsmanager get-secret-value --secret-id example-sec
 
 Finally, you can delete a secret with its ARN (Amazon Resource Name).
 
-```sh ${1} >{2..6}
+```sh ${1} json{2..6}
 aws --profile localstack secretsmanager delete-secret --secret-id arn:aws:secretsmanager:us-east-1:000000000000:secret:example-secret-eVflrW
 {
 	"ARN": "arn:aws:secretsmanager:us-east-1:000000000000:secret:example-secret-eVflrW",

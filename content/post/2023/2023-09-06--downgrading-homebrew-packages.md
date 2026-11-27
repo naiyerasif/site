@@ -15,7 +15,7 @@ curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/9793f247d
 
 Now, try to install this formula with `brew install node.rb`. If you're on Homebrew 4.6.4 or higher, chances are you'd be greeted with an error message like this.
 
-```nushell ${1} >{2..8}
+```nushell ${1} txt{2..8}
 brew install node.rb
 Error: Homebrew requires formulae to be in a tap, rejecting:
   node.rb (/Users/naiyer/Downloads/node.rb)
@@ -30,7 +30,7 @@ What happened? Well, you see, Homebrew 4.6.4 introduced a [breaking change](http
 
 Run the following command on terminal to create a local tap. Make sure you follow `<user>/<tap>` naming convention.
 
-```nushell ${1} >{2..18}
+```nushell ${1} txt{2..18}
 brew tap-new naiyer/local
 Warning: tap-new is a developer command, so Homebrew's
 developer mode has been automatically turned on.

@@ -20,7 +20,7 @@ The examples in this post use:
 
 We'll start with a [sample Spring Boot application](https://github.com/Microflash/backstage/tree/cadc1328ec0d9ce57e1797fca92fe2ad077ee3ae/%40/templates/springboot4-tasks-api) that exposes a REST API through the `TaskRestController`. We'll gradually enhance this application for a better OpenAPI integration. First, let's add the `springdoc-openapi-starter-webmvc-ui` dependency in `pom.xml` to enable the OpenAPI integration.
 
-```xml title="pom.xml" +{36..40}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -56,11 +56,11 @@ We'll start with a [sample Spring Boot application](https://github.com/Microflas
 			<scope>runtime</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springdoc</groupId>
-			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>3.0.0</version>
-		</dependency>
++		<dependency>
++			<groupId>org.springdoc</groupId>
++			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
++			<version>3.0.0</version>
++		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -108,12 +108,12 @@ Launch the application with `LocalLauncher` and open <http://localhost:8080/swag
 
 You can improve the default UI by adding description to the endpoint with the `@Operation` annotation. To describe the controller, you can use `@Tag` annotation.
 
-```java +{4,5,14,20,27,33,39}
+```java diff
 package com.example.springdoc.adapter.web;
 
 import com.example.springdoc.adapter.database.Task;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
++import io.swagger.v3.oas.annotations.Operation;
++import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -122,32 +122,32 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping(TaskRestController.CONTEXT)
-@Tag(name = TaskRestController.CONTEXT, description = "Operations to manage tasks")
++@Tag(name = TaskRestController.CONTEXT, description = "Operations to manage tasks")
 public record TaskRestController(TaskService service) {
 
 	static final String CONTEXT = "/v1/tasks";
 
 	@GetMapping
-	@Operation(summary = "Returns tasks, optionally filtered by one or more ids")
++	@Operation(summary = "Returns tasks, optionally filtered by one or more ids")
 	public List<Task> query(@RequestParam Optional<List<UUID>> id) {
 		var hasId = id.isPresent() && !id.get().isEmpty();
 		return hasId ? service.queryByIds(id.get()) : service.queryAll();
 	}
 
 	@PutMapping
-	@Operation(summary = "Creates a new task")
++	@Operation(summary = "Creates a new task")
 	public Optional<Task> createTask(@RequestBody Task task) {
 		return service.save(task);
 	}
 
 	@PatchMapping
-	@Operation(summary = "Modifies an existing task")
++	@Operation(summary = "Modifies an existing task")
 	public Optional<Task> editTask(@RequestBody Task task) {
 		return service.edit(task);
 	}
 
 	@DeleteMapping("/{ids}")
-	@Operation(summary = "Deletes one or more tasks by ids")
++	@Operation(summary = "Deletes one or more tasks by ids")
 	public List<Task> deleteTasksById(@PathVariable List<UUID> ids) {
 		return service.deleteByIds(ids);
 	}
@@ -203,7 +203,7 @@ public class OpenAPIConfiguration {
 
 Now, open `application.yml` and add the following configuration to customize the document information.
 
-```yaml title="application.yml" +{8..15}
+```yaml title="application.yml" diff
 spring:
   profiles.active: local
   jackson:
@@ -211,14 +211,14 @@ spring:
     deserialization:
       fail-on-unknown-properties: false
 
-openapi:
-  info:
-    title: "Tasks API"
-    description: "Springdoc integration with custom configuration"
-    version: "@project.version@"
-    license:
-      name: MIT
-      url: "https://opensource.org/licenses/MIT"
++openapi:
++  info:
++    title: "Tasks API"
++    description: "Springdoc integration with custom configuration"
++    version: "@project.version@"
++    license:
++      name: MIT
++      url: "https://opensource.org/licenses/MIT"
 ```
 
 :::note
@@ -241,7 +241,7 @@ One common usecase is to add a bearer token before calling an API. You can custo
 
 Here's an example for to support adding a bearer token. Open `src/main/resources/application.yml` and add the highlighted configuration.
 
-```yaml title="application.yml" +{16..24}
+```yaml title="application.yml" diff
 spring:
   profiles.active: local
   jackson:
@@ -249,23 +249,23 @@ spring:
     deserialization:
       fail-on-unknown-properties: false
 
-openapi:
-  info:
-    title: "Tasks API"
-    description: "Springdoc integration with custom configuration"
-    version: "@project.version@"
-    license:
-      name: MIT
-      url: "https://opensource.org/licenses/MIT"
-  security:
-    - BearerToken:
-  components:
-    security-schemes:
-      BearerToken:
-        name: BearerToken
-        type: HTTP
-        scheme: bearer
-        bearer-format: JWT
+ openapi:
+   info:
+     title: "Tasks API"
+     description: "Springdoc integration with custom configuration"
+     version: "@project.version@"
+     license:
+       name: MIT
+       url: "https://opensource.org/licenses/MIT"
++  security:
++    - BearerToken:
++  components:
++    security-schemes:
++      BearerToken:
++        name: BearerToken
++        type: HTTP
++        scheme: bearer
++        bearer-format: JWT
 ```
 
 After the application restart, when you reload <http://localhost:8080/swagger-ui.html>, you'd notice an Authorize button on the right.

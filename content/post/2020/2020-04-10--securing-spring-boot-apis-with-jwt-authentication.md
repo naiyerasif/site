@@ -415,7 +415,7 @@ To generate a token, we first define a set of claims using `JwtClaimsSet`. In th
 
 Launch the application and use the following commands to test the authentication flow.
 
-```sh ${2,6,10} >{3,7,11}
+```sh ${2,6,10} txt{3,7,11}
 # access private endpoint without authentication
 curl localhost:8080/private -v
 < HTTP/1.1 401
@@ -509,7 +509,7 @@ Let's try a more realistic scenario where user details are stored in a database.
 
 To start, update the `pom.xml` to include the dependencies for Spring Data JDBC and H2 in-memory database.
 
-```xml title="pom.xml" +{30..38}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -539,15 +539,15 @@ To start, update the `pom.xml` to include the dependencies for Spring Data JDBC 
 			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-data-jdbc</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
-		</dependency>
++		<dependency>
++			<groupId>org.springframework.boot</groupId>
++			<artifactId>spring-boot-starter-data-jdbc</artifactId>
++		</dependency>
++		<dependency>
++			<groupId>com.h2database</groupId>
++			<artifactId>h2</artifactId>
++			<scope>runtime</scope>
++		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -605,13 +605,13 @@ To start, update the `pom.xml` to include the dependencies for Spring Data JDBC 
 
 Add the database configuration in the `application.yml` file.
 
-```yml title="application.yml" +{5,6}
+```yml title="application.yml" diff
 jwt:
   private-key: classpath:private.pem
   public-key: classpath:public.pem
 
-spring.datasource:
-  url: jdbc:h2:mem:sa
++spring.datasource:
++  url: jdbc:h2:mem:sa
 ```
 
 Spring Security uses a `UserDetailsService` to load user-specific data during the authentication process. To integrate with a custom database, we can implement a custom `UserDetailsService` to load user details.
@@ -761,12 +761,12 @@ We're using the `CustomUserDetailsService.saveUser` method here to save the user
 Now that we've integrated database-backed user management, we can remove the `InMemoryUserDetailsManager` bean from the security configuration. Additionally, we need to make the user registration endpoint publicly accessible so that new users can create an account without authentication. Since this endpoint is completely stateless, we can disable the CSRF protection for it.
 
 
-```java +{5,43,46} -{18,19,26,57..65}
+```java diff
 package com.example.jwt;
 
 import com.example.jwt.web.GreetingController;
 import com.example.jwt.web.TokenController;
-import com.example.jwt.web.UserController;
++import com.example.jwt.web.UserController;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
@@ -779,15 +779,15 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
+-import org.springframework.security.core.userdetails.User;
+-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -804,10 +804,10 @@ public class SecurityConfiguration {
 		http
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.GET, GreetingController.PUBLIC_ENDPOINT).permitAll()
-						.requestMatchers(UserController.USER_ENDPOINT).permitAll()
++						.requestMatchers(UserController.USER_ENDPOINT).permitAll()
 						.anyRequest().authenticated()
 				)
-				.csrf((csrf) -> csrf.ignoringRequestMatchers(TokenController.TOKEN_ENDPOINT, UserController.USER_ENDPOINT))
++				.csrf((csrf) -> csrf.ignoringRequestMatchers(TokenController.TOKEN_ENDPOINT, UserController.USER_ENDPOINT))
 				.httpBasic(Customizer.withDefaults())
 				.oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
 				.sessionManagement((session) -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -818,15 +818,15 @@ public class SecurityConfiguration {
 		return http.build();
 	}
 
-	@Bean
-	UserDetailsService users() {
-		return new InMemoryUserDetailsManager(
-				User.withUsername("user")
-						.password("{noop}password")
-						.authorities("app")
-						.build()
-		);
-	}
+-	@Bean
+-	UserDetailsService users() {
+-		return new InMemoryUserDetailsManager(
+-				User.withUsername("user")
+-						.password("{noop}password")
+-						.authorities("app")
+-						.build()
+-		);
+-	}
 
 	@Bean
 	JwtDecoder jwtDecoder() {
@@ -846,7 +846,7 @@ public class SecurityConfiguration {
 
 Launch the application and use the following commands to test the changes.
 
-```sh ${2,6,10,14} >{3,7,11,15}
+```sh ${2,6,10,14} txt{3,7,11,15}
 # access private endpoint without authentication
 curl localhost:8080/private -v
 < HTTP/1.1 401
@@ -867,18 +867,18 @@ Hello, victoria!
 
 Let's also update the integration tests.
 
-```java +{9..11,23,24,40..53,57,66} -{3,7,8,21,22,56,65}
+```java diff
 package com.example.jwt.web;
 
-import com.example.jwt.SecurityConfiguration;
+-import com.example.jwt.SecurityConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
+-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+-import org.springframework.context.annotation.Import;
++import org.springframework.boot.test.context.SpringBootTest;
++import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
++import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -888,10 +888,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest({ GreetingController.class, TokenController.class })
-@Import(SecurityConfiguration.class)
-@SpringBootTest
-@AutoConfigureMockMvc
+-@WebMvcTest({ GreetingController.class, TokenController.class })
+-@Import(SecurityConfiguration.class)
++@SpringBootTest
++@AutoConfigureMockMvc
 public class GreetingControllerTest {
 
 	@Autowired
@@ -907,24 +907,24 @@ public class GreetingControllerTest {
 	@Test
 	@DisplayName("Should greet user when authenticated")
 	void shouldGreetUserWhenAuthenticated() throws Exception {
-		String username = "victoria";
-		String password = "secret";
-		String userRegistrationRequest = /* language=json */ """
-				{
-				  "username": "%s",
-				  "password": "%s"
-				}
-				""".formatted(username, password);
-
-		this.mvc.perform(post(UserController.USER_ENDPOINT)
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(userRegistrationRequest))
-				.andExpect(status().isOk())
-				.andReturn();
++		String username = "victoria";
++		String password = "secret";
++		String userRegistrationRequest = /* language=json */ """
++				{
++				  "username": "%s",
++				  "password": "%s"
++				}
++				""".formatted(username, password);
++
++		this.mvc.perform(post(UserController.USER_ENDPOINT)
++						.contentType(MediaType.APPLICATION_JSON)
++						.content(userRegistrationRequest))
++				.andExpect(status().isOk())
++				.andReturn();
 
 		MvcResult result = this.mvc.perform(post(TokenController.TOKEN_ENDPOINT)
-						.with(httpBasic("user", "password")))
-						.with(httpBasic(username, password)))
+-						.with(httpBasic("user", "password")))
++						.with(httpBasic(username, password)))
 				.andExpect(status().isOk())
 				.andReturn();
 
@@ -932,8 +932,8 @@ public class GreetingControllerTest {
 
 		this.mvc.perform(get(GreetingController.PRIVATE_ENDPOINT)
 						.header("Authorization", "Bearer " + token))
-				.andExpect(content().string("Hello, user!"));
-				.andExpect(content().string("Hello, victoria!"));
+-				.andExpect(content().string("Hello, user!"));
++				.andExpect(content().string("Hello, victoria!"));
 	}
 
 	@Test
@@ -963,7 +963,7 @@ Depending on your requirement, you may want to use a different signature algorit
 
 To get started, we need a Java library that supports ECDSA, such as `jjwt`. Let's add its dependencies in the `pom.xml`.
 
-```xml title="pom.xml" +{18,30..46}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -981,7 +981,7 @@ To get started, we need a Java library that supports ECDSA, such as `jjwt`. Let'
 
 	<properties>
 		<java.version>25</java.version>
-		<jjwt.version>0.13.0</jjwt.version>
++		<jjwt.version>0.13.0</jjwt.version>
 	</properties>
 
 	<dependencies>
@@ -993,23 +993,23 @@ To get started, we need a Java library that supports ECDSA, such as `jjwt`. Let'
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-api</artifactId>
-			<version>${jjwt.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-impl</artifactId>
-			<version>${jjwt.version}</version>
-			<scope>runtime</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.jsonwebtoken</groupId>
-			<artifactId>jjwt-jackson</artifactId>
-			<version>${jjwt.version}</version>
-			<scope>runtime</scope>
-		</dependency>
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-api</artifactId>
++			<version>${jjwt.version}</version>
++		</dependency>
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-impl</artifactId>
++			<version>${jjwt.version}</version>
++			<scope>runtime</scope>
++		</dependency>
++		<dependency>
++			<groupId>io.jsonwebtoken</groupId>
++			<artifactId>jjwt-jackson</artifactId>
++			<version>${jjwt.version}</version>
++			<scope>runtime</scope>
++		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -1479,20 +1479,20 @@ This decoder uses the `PublicKey` to decode the token. It parses all the claims 
 
 Now that we've implemented the encoder and decoder, let's use them in the security configuration like this.
 
-```java +{12,13,28..30,63,71..76} -{6..11,22,23,62,68..70}
+```java diff
 package com.example.jwt;
 
 import com.example.jwt.web.GreetingController;
 import com.example.jwt.web.TokenController;
 import com.example.jwt.web.UserController;
-import com.nimbusds.jose.jwk.JWK;
-import com.nimbusds.jose.jwk.JWKSet;
-import com.nimbusds.jose.jwk.RSAKey;
-import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
-import com.nimbusds.jose.jwk.source.JWKSource;
-import com.nimbusds.jose.proc.SecurityContext;
-import io.jsonwebtoken.security.Jwks;
-import io.jsonwebtoken.security.PrivateJwk;
+-import com.nimbusds.jose.jwk.JWK;
+-import com.nimbusds.jose.jwk.JWKSet;
+-import com.nimbusds.jose.jwk.RSAKey;
+-import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+-import com.nimbusds.jose.jwk.source.JWKSource;
+-import com.nimbusds.jose.proc.SecurityContext;
++import io.jsonwebtoken.security.Jwks;
++import io.jsonwebtoken.security.PrivateJwk;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -1501,15 +1501,15 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+-import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
 
-import java.security.KeyPair;
-import java.security.PrivateKey;
-import java.security.PublicKey;
++import java.security.KeyPair;
++import java.security.PrivateKey;
++import java.security.PublicKey;
 
 @Configuration
 public class SecurityConfiguration {
@@ -1541,21 +1541,21 @@ public class SecurityConfiguration {
 
 	@Bean
 	JwtDecoder jwtDecoder() {
-		return NimbusJwtDecoder.withPublicKey(jwtProperties.publicKey()).build();
-		return new CustomJwtDecoder(jwtProperties.publicKey());
+-		return NimbusJwtDecoder.withPublicKey(jwtProperties.publicKey()).build();
++		return new CustomJwtDecoder(jwtProperties.publicKey());
 	}
 
 	@Bean
 	JwtEncoder jwtEncoder() {
-		JWK jwk = new RSAKey.Builder(jwtProperties.publicKey()).privateKey(jwtProperties.privateKey()).build();
-		JWKSource<SecurityContext> jwks = new ImmutableJWKSet<>(new JWKSet(jwk));
-		return new NimbusJwtEncoder(jwks);
-		PrivateJwk<PrivateKey, PublicKey, ?> jwk = Jwks.builder()
-				.keyPair(new KeyPair(jwtProperties.publicKey(), jwtProperties.privateKey()))
-				.algorithm(jwtProperties.privateKey().getAlgorithm())
-				.build();
-		var jwkSet = Jwks.set().add(jwk).build();
-		return new CustomJwtEncoder(jwkSet);
+-		JWK jwk = new RSAKey.Builder(jwtProperties.publicKey()).privateKey(jwtProperties.privateKey()).build();
+-		JWKSource<SecurityContext> jwks = new ImmutableJWKSet<>(new JWKSet(jwk));
+-		return new NimbusJwtEncoder(jwks);
++		PrivateJwk<PrivateKey, PublicKey, ?> jwk = Jwks.builder()
++				.keyPair(new KeyPair(jwtProperties.publicKey(), jwtProperties.privateKey()))
++				.algorithm(jwtProperties.privateKey().getAlgorithm())
++				.build();
++		var jwkSet = Jwks.set().add(jwk).build();
++		return new CustomJwtEncoder(jwkSet);
 	}
 }
 ```

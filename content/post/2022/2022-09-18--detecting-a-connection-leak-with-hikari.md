@@ -179,7 +179,7 @@ public class Launcher {
 
 Open a terminal and hit the `/book` endpoint in a loop.
 
-```sh ${1} >{2..8} {7..8}
+```sh ${1} json{2..8} {7..8}
 for i in 1..7 { curl -s localhost:8080/book?genre=Space%20Opera }
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
@@ -224,7 +224,7 @@ Hikari complains about the unavailability of connection when the controller call
 
 We can get more information about the exception by switching on the `TRACE` logs for Hikari as follows.
 
-```yml title="application.yml" +{8..10}
+```yml title="application.yml" diff
 spring.datasource:
   url: jdbc:h2:mem:sa
   hikari:
@@ -232,9 +232,9 @@ spring.datasource:
     maximum-pool-size: 5
     minimum-idle: 2
 
-logging:
-  level:
-    com.zaxxer.hikari: TRACE
++logging:
++  level:
++    com.zaxxer.hikari: TRACE
 ```
 
 Restart the application and call `curl` in a loop with the same request as earlier. We get the following logs this time.
@@ -267,14 +267,14 @@ In these logs, note that the connections are not returning back to the pool. For
 
 To investigate connection leaks, Hikari offers a `leakDetectionThreshold` property which sets the duration a connection can stay out of the pool. Once this threshold duration crosses, Hikari throws an exception alerting about a potential connection leak. In this particular case, we can set it to 30 seconds.
 
-```yml title="application.yml" +{7}
-spring.datasource:
-  url: jdbc:h2:mem:sa
-  hikari:
-    pool-name: H2HikariPool
-    maximum-pool-size: 5
-    minimum-idle: 2
-    leak-detection-threshold: 30000
+```yml title="application.yml" diff
+ spring.datasource:
+   url: jdbc:h2:mem:sa
+   hikari:
+     pool-name: H2HikariPool
+     maximum-pool-size: 5
+     minimum-idle: 2
++    leak-detection-threshold: 30000
 
 logging:
   level:
@@ -327,7 +327,7 @@ Under the hood, Spring Data JDBC uses `JdbcTemplate` to perform the database ope
 
 So, closing the `Stream` should return the connection to the pool. We can do this by wrapping the `findAllByGenre` call in a try-with-resources.
 
-```java title="BookController.java" +{9,17,19..21,24} -{23}
+```java title="BookController.java" diff
 package com.example;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -336,7 +336,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.stream.Stream;
++import java.util.stream.Stream;
 
 @RestController
 @RequestMapping("/book")
@@ -344,41 +344,41 @@ public record BookController(BookRepository repository) {
 
 	@GetMapping
 	public List<Book> booksByGenre(@RequestParam String genre) {
-		final List<Book> books;
++		final List<Book> books;
 
-		try (final Stream<Book> booksByGenre = repository.findAllByGenre(genre)) {
-			books = booksByGenre.toList();
-		}
++		try (final Stream<Book> booksByGenre = repository.findAllByGenre(genre)) {
++			books = booksByGenre.toList();
++		}
 
-		return repository.findAllByGenre(genre).toList();
-		return books;
+-		return repository.findAllByGenre(genre).toList();
++		return books;
 	}
 }
 ```
 
 Alternatively, we can return a `Collection` instead of a `Stream` from the repository.
 
-```java title="BookRepository.java" +{6,14} -{8,13}
+```java title="BookRepository.java" diff
 package com.example;
 
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 
-import java.util.Collection;
++import java.util.Collection;
 import java.util.UUID;
-import java.util.stream.Stream;
+-import java.util.stream.Stream;
 
 public interface BookRepository extends CrudRepository<Book, UUID> {
 
 	@Query("select * from book where array_contains(genre, :genre)")
-	Stream<Book> findAllByGenre(String genre);
-	Collection<Book> findAllByGenre(String genre);
+-	Stream<Book> findAllByGenre(String genre);
++	Collection<Book> findAllByGenre(String genre);
 }
 ```
 
 After either of these changes, the application works as expected.
 
-```sh ${1} >{2..8}
+```sh ${1} json{2..8}
 for i in 1..7 { curl -s localhost:8080/book?genre=Space%20Opera }
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]
 [{"title":"System Collapse","author":"Martha Wells","genre":["Science Fiction","Space Opera"]}]

@@ -115,7 +115,7 @@ public class SnsRequestHandler implements RequestHandler<SNSEvent, List<String>>
 
 Build the project with `mvn clean package` to generate a JAR file. Run the following command to deploy this JAR file.
 
-```sh ${1} >{2..28}
+```sh ${1} json{2..28}
 aws --profile floci lambda create-function --function-name floci-lambda-with-sns-trigger --runtime java25 --role arn:aws:iam::000000000000:role/local-lambda-noop-role --handler com.example.SnsRequestHandler --zip-file $"fileb://(pwd)/target/(mvn help:evaluate -Dexpression=project.artifactId -q -DforceStdout)-(mvn help:evaluate -Dexpression=project.version -q -DforceStdout).jar" --timeout 120
 {
 	"FunctionName": "floci-lambda-with-sns-trigger",
@@ -157,7 +157,7 @@ I'm using [Nushell](https://www.nushell.sh/) to run these commands. Depending on
 
 Now, let's create a topic to publish our events.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --profile floci sns create-topic --name local-topic
 {
 	"TopicArn": "arn:aws:sns:us-east-1:000000000000:local-topic"
@@ -168,7 +168,7 @@ aws --profile floci sns create-topic --name local-topic
 
 Create a subscription on the `local-topic`. This will trigger the Lambda when we publish an event to the topic.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --profile floci sns subscribe --protocol lambda --topic-arn arn:aws:sns:us-east-1:000000000000:local-topic --notification-endpoint arn:aws:lambda:us-east-1:000000000000:function:floci-lambda-with-sns-trigger
 {
 	"SubscriptionArn": "arn:aws:sns:us-east-1:000000000000:local-topic:3dd89731-6892-4e13-8ce7-5de8ba9ff9c0"
@@ -181,7 +181,7 @@ Now, we can test if this setup works correctly.
 
 Publish an event to the topic.
 
-```sh ${1} >{2..4}
+```sh ${1} json{2..4}
 aws --profile floci sns publish --topic-arn arn:aws:sns:us-east-1:000000000000:local-topic --message "Liberty, equality, fraternity!"
 {
 	"MessageId": "b5d1942b-9ff7-481d-8df2-8cf5c05d574b"
@@ -190,7 +190,7 @@ aws --profile floci sns publish --topic-arn arn:aws:sns:us-east-1:000000000000:l
 
 To verify if the Lambda was triggered, check the logs of the container used for running the function.
 
-```sh {2} ${1} >{2}
+```sh {2} ${1} txt{2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/java:25 -q)"
 Liberty, equality, fraternity!
 ```

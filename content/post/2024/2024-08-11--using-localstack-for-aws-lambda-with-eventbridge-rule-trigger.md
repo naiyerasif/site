@@ -44,7 +44,7 @@ zip function.zip main.py
 
 Run the following command to deploy the `function.zip` file.
 
-```sh ${1} >{2..38}
+```sh ${1} json{2..38}
 aws --profile localstack lambda create-function --function-name localstack-lambda-with-eventbridge-rule-trigger --runtime python3.13 --role arn:aws:iam::000000000000:role/example-lambda-noop-role --handler main.lambda_handler --zip-file fileb://function.zip --timeout 120
 {
 	"FunctionName": "localstack-lambda-with-eventbridge-rule-trigger",
@@ -91,7 +91,7 @@ The role ARN (Amazon Resource Name) `arn:aws:iam::000000000000:role/example-lamb
 
 Now, let's create an event bus and event rule.
 
-```sh ${1,6} >{2..4,7..9}
+```sh ${1,6} json{2..4,7..9}
 aws --profile localstack events create-event-bus --name example-event-bus
 {
 	"EventBusArn": "arn:aws:events:us-east-1:000000000000:event-bus/example-event-bus"
@@ -105,7 +105,7 @@ aws --profile localstack events put-rule --name ScheduledEventLambdaInvocationRu
 
 The `ScheduledEventLambdaInvocationRule` rule will forward an event with the source set as `example-source` published on the `example-event-bus` to our Lambda function. However, for that to happen, we've to configure the Lambda as a target of the rule.
 
-```sh ${1} >{2..6}
+```sh ${1} json{2..6}
 aws --profile localstack events put-targets --rule ScheduledEventLambdaInvocationRule --event-bus-name example-event-bus --targets Id=1,Arn=arn:aws:lambda:us-east-1:000000000000:function:localstack-lambda-with-eventbridge-rule-trigger
 {
 	"FailedEntryCount": 0,
@@ -136,7 +136,7 @@ Don't forget to set the source as `example-source`. Else the `ScheduledEventLamb
 
 Let's put the event on the event bus.
 
-```sh ${1} >{2..9}
+```sh ${1} json{2..9}
 aws --profile localstack events put-events --entries file://events.json
 {
 	"FailedEntryCount": 0,
@@ -150,7 +150,7 @@ aws --profile localstack events put-events --entries file://events.json
 
 To verify the Lambda invocation, check the logs of the container used for running the function.
 
-```sh {2} ${1} >{2}
+```sh {2} ${1} log{2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/python:3.13 -q)"
 [INFO]  2025-05-24T14:37:15.291Z        28dcdc60-2d88-49b7-b866-994c408d16da    Hello, Gwen!
 ```

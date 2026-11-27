@@ -52,7 +52,7 @@ zip function.zip main.py
 
 Run the following command to deploy the `function.zip` file.
 
-```sh ${1} >{2..28}
+```sh ${1} json{2..28}
 aws --profile floci lambda create-function --function-name floci-lambda-with-eventbridge-rule-trigger --runtime python3.14 --role arn:aws:iam::000000000000:role/local-lambda-noop-role --handler main.lambda_handler --zip-file fileb://function.zip --timeout 120
 {
 	"FunctionName": "floci-lambda-with-eventbridge-rule-trigger",
@@ -89,7 +89,7 @@ The role ARN (Amazon Resource Name) `arn:aws:iam::000000000000:role/local-lambda
 
 Next, create an event bus and event rule using the following commands.
 
-```sh ${1,6} >{2..4,7..9}
+```sh ${1,6} json{2..4,7..9}
 aws --profile floci events create-event-bus --name local-event-bus
 {
 	"EventBusArn": "arn:aws:events:us-east-1:000000000000:event-bus/local-event-bus"
@@ -103,7 +103,7 @@ aws --profile floci events put-rule --name ScheduledEventLambdaInvocationRule --
 
 The `ScheduledEventLambdaInvocationRule` rule will forward an event with the `source` set as `local-source` published on the `local-event-bus` to our Lambda function. For this to work, we've to configure the Lambda as a target of the rule.
 
-```sh ${1} >{2..5}
+```sh ${1} json{2..5}
 aws --profile floci events put-targets --rule ScheduledEventLambdaInvocationRule --event-bus-name local-event-bus --targets Id=1,Arn=arn:aws:lambda:us-east-1:000000000000:function:floci-lambda-with-eventbridge-rule-trigger
 {
 	"FailedEntryCount": 0,
@@ -130,7 +130,7 @@ Create a JSON file with a sample event as follows. Set the source as `local-sour
 
 Let's put the event on the event bus.
 
-```sh ${1} >{2..9}
+```sh ${1} json{2..9}
 aws --profile floci events put-events --entries file://events.json
 {
 	"FailedEntryCount": 0,
@@ -144,7 +144,7 @@ aws --profile floci events put-events --entries file://events.json
 
 To verify the Lambda invocation, check the logs of the container used for running the function.
 
-```sh {2} ${1} >{2}
+```sh {2} ${1} log{2}
 docker logs $"(docker ps --filter ancestor=public.ecr.aws/lambda/python:3.14 -q)"
 [INFO]	2026-08-18T17:59:08.904Z	165e8ed2-03e3-450a-9804-c01724ea4814	Hello, Gwen
 ```

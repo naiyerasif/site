@@ -191,12 +191,12 @@ spring.sql.init.mode: always
 
 You'd also need to configure the datasource to connect to the database.
 
-```yml title="src/main/resources/application.yml" +{2..5}
+```yml title="src/main/resources/application.yml" diff
 spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/brooklyn
-    username: gwen
-    password: stacy
++  datasource:
++    url: jdbc:postgresql://localhost:5432/brooklyn
++    username: gwen
++    password: stacy
 
   sql.init.mode: always
 ```
@@ -237,7 +237,7 @@ With Docker Compose support in Spring Boot 3.1, Spring Boot can automatically st
 
 Add the `spring-boot-docker-compose` dependency in the `pom.xml`.
 
-```xml title="pom.xml" +{43..48}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 				 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -280,12 +280,12 @@ Add the `spring-boot-docker-compose` dependency in the `pom.xml`.
 			<optional>true</optional>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-docker-compose</artifactId>
-			<scope>runtime</scope>
-			<optional>true</optional>
-		</dependency>
++		<dependency>
++			<groupId>org.springframework.boot</groupId>
++			<artifactId>spring-boot-docker-compose</artifactId>
++			<scope>runtime</scope>
++			<optional>true</optional>
++		</dependency>
 	</dependencies>
 
 	<build>
@@ -310,25 +310,25 @@ Add the `spring-boot-docker-compose` dependency in the `pom.xml`.
 
 Since Docker Support module will automatically inject the database configuration from Compose file, let's remove the datasource properties from `application.yml`.
 
-```yml title="src/main/resources/application.yml" -{2..5}
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/brooklyn
-    username: gwen
-    password: stacy
+```yml title="src/main/resources/application.yml" diff
+ spring:
+-  datasource:
+-    url: jdbc:postgresql://localhost:5432/brooklyn
+-    username: gwen
+-    password: stacy
 
-  sql.init.mode: always
+   sql.init.mode: always
 ```
 
 We can also get rid of port mapping `5432:5432` in the `Compose` file.
 
-```yml title="compose.yml" -{5} +{6}
+```yml title="compose.yml" diff
 services:
   postgres:
     image: postgres:15-alpine
     ports:
-      - 5432:5432
-      - 5432
+-      - 5432:5432
++      - 5432
     environment:
       POSTGRES_USER: gwen
       POSTGRES_PASSWORD: stacy
@@ -409,7 +409,7 @@ While Docker Compose support is convenient, it is limited to a small set of imag
 
 To use the Testcontainers local development mode, remove the `spring-boot-docker-compose` dependency from the `pom.xml`, and add the Testcontainers dependencies.
 
-```xml title="pom.xml" -{43..48} +{54..68}
+```xml title="pom.xml" diff
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 				 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -452,32 +452,32 @@ To use the Testcontainers local development mode, remove the `spring-boot-docker
 			<optional>true</optional>
 		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-docker-compose</artifactId>
-			<scope>runtime</scope>
-			<optional>true</optional>
-		</dependency>
+-		<dependency>
+-			<groupId>org.springframework.boot</groupId>
+-			<artifactId>spring-boot-docker-compose</artifactId>
+-			<scope>runtime</scope>
+-			<optional>true</optional>
+-		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-testcontainers</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.testcontainers</groupId>
-			<artifactId>junit-jupiter</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.testcontainers</groupId>
-			<artifactId>postgresql</artifactId>
-			<scope>test</scope>
-		</dependency>
++		<dependency>
++			<groupId>org.springframework.boot</groupId>
++			<artifactId>spring-boot-testcontainers</artifactId>
++			<scope>test</scope>
++		</dependency>
++		<dependency>
++			<groupId>org.testcontainers</groupId>
++			<artifactId>junit-jupiter</artifactId>
++			<scope>test</scope>
++		</dependency>
++		<dependency>
++			<groupId>org.testcontainers</groupId>
++			<artifactId>postgresql</artifactId>
++			<scope>test</scope>
++		</dependency>
 	</dependencies>
 
 	<build>
