@@ -318,6 +318,7 @@ export default function satteriStarryNight(options = {}) {
 						deleted: diffDeleted
 					};
 					const lineOpts = Object.assign({}, ...lineOptPlugins.map(plugin => plugin.opts(lineMeta)));
+					dataDiff = Boolean(lineOpts.diff);
 
 					const { children: lineChildren, totalLines } = mapLines(
 						fragmentChildren,
