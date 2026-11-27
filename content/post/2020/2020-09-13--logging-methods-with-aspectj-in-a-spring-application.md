@@ -381,10 +381,6 @@ class LogEntryExitAspectTest {
 
 ---
 
-**Previous versions**
-
-- [:time[2023-11-25T11:46:56]](/archive/2020/09/13/logging-methods-with-aspectj-in-a-spring-application--1): Discusses method logging with Spring Boot 3 on Java 21
-
 **Source code**
 
 - [springboot4-aop-method-logging](https://github.com/Microflash/backstage/tree/main/spring/springboot4-aop-method-logging)

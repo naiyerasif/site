@@ -7,10 +7,6 @@ export const collections = {
 		loader: glob({ pattern: "**/*.md", base: "./content/post" }),
 		schema: Post
 	}),
-	"archive": defineCollection({
-		loader: glob({ pattern: "**/*.md", base: "./content/archive" }),
-		schema: Post
-	}),
 	"profile": defineCollection({
 		loader: glob({ pattern: "**/*.md", base: "./content/profile" }),
 		schema: Profile
