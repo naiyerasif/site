@@ -76,6 +76,25 @@
 	}
 }
 
+details.callout {
+	padding-block-start: 1ch;
+
+	&:not([open]) {
+		padding-block-end: 1ch;
+	}
+
+	.callout-indicator {
+		display: inline-flex;
+	}
+
+	summary {
+		padding-block: 0;
+		background-color: transparent;
+		box-shadow: none;
+		border: none;
+	}
+}
+
 .post > .callout,
 .card > .callout {
 	margin-inline: -18px;
