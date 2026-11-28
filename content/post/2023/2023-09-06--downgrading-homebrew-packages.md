@@ -1,80 +1,57 @@
 ---
 slug: "post/2023/09/06/downgrading-homebrew-packages"
-title: "Downgrading homebrew packages"
+title: "How to downgrade a homebrew package"
 date: 2023-09-06 21:28:32
-update: 2025-09-24T23:48:08
+update: 2026-11-28 22:06:55
 ---
 
-Back in 2023, I [lamented](/archive/2023/09/06/downgrading-homebrew-packages--1/) on how clumsy it was to downgrade a Homebrew package. Fast forward to 2025, and the situation has not improved at all. Judge for yourself as I walk you through the hoops.
+Say you want to downgrade from Java 27 to Java 25 of the [Corretto](https://docs.aws.amazon.com/corretto/) distribution. First, check if Homebrew has a versioned package for this version.
 
-Say you want to downgrade to Node.js 22. You dutifully download the formula for this version from GitHub.
-
-```nushell ${1}
-curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/9793f247d4bb3f545580c9bcd5eef6add5d3ce7a/Formula/n/node.rb | save node.rb
+```sh ${1} txt{2..8}
+brew search corretto
+==> Casks
+corretto ✔
+corretto@11
+corretto@17
+corretto@21
+corretto@25
+corretto@8
 ```
 
-Now, try to install this formula with `brew install node.rb`. If you're on Homebrew 4.6.4 or higher, chances are you'd be greeted with an error message like this.
+Good news, the list shows a `corretto@25` cask which you can install with this command.
 
-```nushell ${1} txt{2..8}
-brew install node.rb
-Error: Homebrew requires formulae to be in a tap, rejecting:
-  node.rb (/Users/naiyer/Downloads/node.rb)
-
-To create a tap, run e.g.
-  brew tap-new <user|org>/<repository>
-To create a formula in a tap run e.g.
-  brew create <url> --tap=<user|org>/<repository>
+```sh ${1}
+brew install --cask corretto@25
 ```
 
-What happened? Well, you see, Homebrew 4.6.4 introduced a [breaking change](https://github.com/Homebrew/brew/pull/20414). And now, you can't run a formula from a local file. Instead, as the error message mentions, you need to first create a *tap*.
+Sometimes you may want to downgrade something that has *no versioned package* on Homebrew. For example, DuckDB doesn't have a versioned package for 1.5.6. In this case, create a local tap and put the formula file for the specific version in it.
 
-Run the following command on terminal to create a local tap. Make sure you follow `<user>/<tap>` naming convention.
+:::note{title="What's a tap?", is=details}
+A tap is a repository of package definitions (called casks and formulae) written in Ruby that Homebrew can install from.
+:::
 
-```nushell ${1} txt{2..18}
-brew tap-new naiyer/local
-Warning: tap-new is a developer command, so Homebrew's
-developer mode has been automatically turned on.
-To turn developer mode off, run:
-  brew developer off
-
-Initialized empty Git repository in /opt/homebrew/Library/Taps/naiyer/homebrew-local/.git/
-[main (root-commit) 6c14116] Create naiyer/local tap
- 3 files changed, 107 insertions(+)
- create mode 100644 .github/workflows/publish.yml
- create mode 100644 .github/workflows/tests.yml
- create mode 100644 README.md
-==> Created naiyer/local
-/opt/homebrew/Library/Taps/naiyer/homebrew-local
-
-When a pull request making changes to a formula (or formulae) becomes green
-(all checks passed), then you can publish the built bottles.
-To do so, label your PR as `pr-pull` and the workflow will be triggered.
+```sh ${1}
+brew tap-new gwen/local
 ```
 
-Ignore the uninteresting warnings, and download the formula in your tap.
+Next, download the Ruby file for the version you want from GitHub into the `Formula` directory of your tap.
 
-```nushell ${1}
-curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/9793f247d4bb3f545580c9bcd5eef6add5d3ce7a/Formula/n/node.rb | $'(brew --repository)/Library/Taps/naiyer/homebrew-local/Formula/node.rb'
+```sh ${1}
+curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-core/af52bf850f0787d149f6a7de362ce0693b66084f/Formula/d/duckdb.rb | save $'(brew --repository gwen/local)/Formula/duckdb.rb'
 ```
 
-And then, install the formula to finish the downgrade. Don't forget to prefix your tap name before the formula, else Homebrew will install the latest version of the formula.
+Then install it as usual. Remember to put the tap name before the package name, else Homebrew will install it from the official repository.
 
-```nushell ${1}
-brew install naiyer/local/node
+```sh ${1}
+brew install gwen/local/duckdb
 ```
 
-This approach works for casks as well. But first, you'll have to create a folder for casks.
+This method also works for casks. First, create a `Casks` directory in your tap.
 
-```nushell ${1}
-mkdir $'(brew --repository)/Library/Taps/naiyer/homebrew-local/Casks'
+```sh ${1}
+mkdir $'(brew --repository gwen/local)/Casks'
 ```
 
-Now, say if you want to downgrade to [iina](https://github.com/iina/iina) 1.3.5, download the matching cask file and run `brew install --cask naiyer/local/iina`.
+Then follow the same steps: download the Ruby file into `Casks`, and run `brew install --cask gwen/local/<caskname>`.
 
-```nushell ${1,3}
-curl --silent https://raw.githubusercontent.com/Homebrew/homebrew-cask/fddf66a613c28c204274f5c354db51487af9d014/Casks/i/iina.rb | $'(brew --repository)/Library/Taps/naiyer/homebrew-local/Casks/iina.rb'
-
-brew install --cask naiyer/local/iina
-```
-
-And that's how you downgrade Homebrew packages in 2025.
+To move to a newer version later, replace the Ruby file in your tap with a newer one.

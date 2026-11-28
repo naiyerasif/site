@@ -197,9 +197,3 @@ pnpm add -g svgo
 ```
 
 `pnpm` installs global dependencies at `~/Library/pnpm`. Add it to the `PATH` to access them through shell.
-
----
-
-**Previous versions**
-
-- [:time[2024-07-01 00:17:21]](/archive/2023/04/16/my-mac-setup--1): macOS Sonoma 14 setup
